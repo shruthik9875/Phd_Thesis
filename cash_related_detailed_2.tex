@@ -1,0 +1,205 @@
+\section{Background and Related Work}
+\label{sec:cash_related}
+
+\subsection{STTRAM based on-chip caches}
+STTRAM is a promising memory technology for building on-chip
+caches~\cite{armour, hybrid_caches_disparate_technologies,
+technology_comparison_LLC, oscar}.  There have been many academic proposals,
+prototypes, and even commercial offerings with STTRAM-based on-chip caches.
+STTRAM caches have been proposed at all levels of the cache hierarchy, from the
+L1 level closest to the pipeline~\cite{mirrorcacheL1, enduringNVL1,
+coherenthybridL1, c1c} to the last level closest to the main
+memory~\cite{selectiverestore, oscar, benzene, write_congestion_aware_bypass}.
+The primary advantages of STTRAM over the conventional SRAM technology is its
+higher density ($>3X$) and lower leakage power consumption $<0.05X$, enabling the
+incorporation of high capacity on-chip caches~\cite{hygain, apm, cacherevive,
+multiretention}.  The higher capacity is expected to reduce the number of
+misses, and thereby increase the overall performance. Despite these advantages,
+STTRAM has some disadvantages that need to be carefully dealt
+with~\cite{sttramopportunities, sttram_scaling_roadmap}.
+
+
+\subsubsection{The issue with read operations}
+With process scaling, the current required to write to an STTRAM cell has
+steadily reduced. However, with scaling to sizes smaller than 32nm, the current
+required to read an STTRAM cell has stayed steady.  The increasing effect of
+process variation on both the magnetic tunnel junctions (MTJs) and the CMOS
+transistors degrade the sensing margin, requiring a large current for a correct
+reading of the cell contents. However, using a large read current may lead to
+accidental modification of the cell contents because with scaling, the MTJ
+critical switching current has reduced. This is termed a {\em Read Disturbance
+Error} (RDE)~\cite{read_disturbance, dualmode, sttram_scaling_roadmap, c1c, readability,
+sttramimplementation, smashread, selectiverestore, shield, coridor}.  This has
+led researchers to believe that readability, rather than writability, forms the
+ultimate bottleneck in STTRAM-based systems.
+
+There are traditionally two techniques to handle this situation. The first is
+termed {\em High Current Restore Required} (HCRR), where the read is performed
+with a high current, and the RDE is allowed to occur (if at all). The cell's
+content is then immediately written back or {\em restored}, thereby undoing the
+effect of any RDE. Though this approach guarantees $100\%$ coverage against
+RDEs, it has some serious drawbacks. Firstly, even though the high current
+allows the read operation to complete faster than in the case with a low read
+current, the subsequent restore operation delays subsequent reads. In many
+applications, the overall performance with a high read current is actually
+lower than that with a low read current. Secondly, the read operation is quite
+expensive in terms of energy due to the restore
+operation~\cite{selectiverestore}. The second traditional way is termed {\em
+Low Current Long Latency} (LCLL), where the read is performed with a low
+current over a long sensing period. Since a low current is employed, RDEs do
+not occur. However, the read latency increases. In summary, regardless of the
+technique used, the cell read latency in an STTRAM cache is usually much higher
+than that in an SRAM cache~\cite{sttramopportunities}.
+
+Multiple circuit-level solutions have been proposed that build on these
+fundamental proposals to deal with RDE. Error Correcting Codes (ECC) may be
+employed to detect RDEs in HCRR~\cite{dualmode}.  However, the number of ECC
+bits required to bring the error rate down to acceptable levels can be quite
+large.  Differential sensing may be employed to reduce the read current,
+thereby reducing the chance of an RDE. Since this approach requires both the
+datum and its complement to be stored, it halves the capacity of the cache and
+doubles the power consumed~\cite{c1c,readability}.  The system may switch
+between HCRR during periods of low activity and LCLL during periods of high
+activity~\cite{smashread}.  The overhead of restoration may be reduced by
+selectively restoring only those cells in a line that have suffered an
+RDE~\cite{selectiverestore}.  Cache compression techniques may be used to
+efficiently restore lines~\cite{shield}.  Our proposal is an architecture-level
+approach that is orthogonal to all of the prior work.  We propose a hybrid
+SRAM-STTRAM cache, with the STTRAM partition operating in an LCLL fashion, and
+being used to service read requests that are delay-tolerant from an application
+point-of-view.
+
+An important consideration to be made is the size of the cache interconnect.
+For large capacity caches, since an STTRAM cell is much more compact as
+compared to an SRAM one, the size of the interconnect in an STTRAM cache is
+smaller than that in an SRAM cache. This offsets to some extent the caveat of
+the large cell read latency in STTRAM caches. However, for smaller capacity
+caches, the contribution of the interconnect delay to the latency is dominated
+by that of the cell access latency~\cite{sttram_scaling_roadmap}.
+
+
+\subsubsection{The issue with write operations}
+
+A fairly large amount of current has to be applied for a significant duration
+of time to set the magnetic direction of the free layer of the MTJ to a
+particular direction, that is, to perform a write operation. Thus, STTRAM
+caches have large write latencies and write energies.
+
+A circuit-level approach to dealing with this issue is to design the MTJ with a
+lower thermal stability, which leads to the cell having a lower retention time.
+MTJs with lower thermal stability can be written to using a lower write current
+or with a lower write duration~\cite{relaxing_nonvolatility}.  Since the
+retention time is reduced, such caches require refresh mechanisms (as done in
+dynamic RAM (DRAM)) to maintain correctness, which can be
+expensive~\cite{write_congestion_aware_bypass}. This idea is extended to caches
+with multiple banks of different retention capacities~\cite{multiretention,
+cacherevive, sttram_mobile, sttram_gpu, halls, armour}.
+
+Additionally, two architecture-level approaches exist to dealing with the
+issues of large write latency and write energy. The first approach attempts to
+reduce the number of write operations to the cache by either identifying lines
+with low reuse and not placing them in the cache, or by introducing auxiliary
+buffers that combine temporally local writes to the same line to a single
+write~\cite{dasca, lap, write_congestion_aware_bypass}.  The second
+architecture-level approach tackles the problem by employing hybrid caches,
+that is, caches where a subset of the banks or partitions are made up of STTRAM
+cells, while the rest are made up of SRAM cells~\cite{3dhybrid, apm, benzene,
+compression_hybrid}. Write-intensive lines are preferentially placed in the
+SRAM partition.  We adopt a similar approach in this work. We compare our
+proposal against ``APM''~\cite{apm} which is one of the seminal proposals in
+this category. APM additionally predicts whether an incoming block is
+potentially a dead block, that is, one that will not have further accesses, and
+bypasses its placement in either of the cache partitions. We augment APM to be
+cognizant of the criticality of the cache lines as well, and adapt it to suit
+the requirements at the L1 cache level.
+
+
+%the limited lifetime issues are rapidly being resolved using a variety of approaches
+%samsung has a commercial chip with an STTRAM based on-chip cache
+%"Energy-Efficient Runtime Adaptable L1 STT-RAM Cache Design" STTRAM cache even at L1.
+%"DOVA: A Dynamic Overwriting Voltage Adjustment for STT-RAM L1 Cache" STTRAM cache even at L1. technique to improve the lifetime of the STTRAM-based cache by varying the voltage required to write, sacrificing performance for increased lifetime.
+%"ENDURA : Enhancing Durability of Multi Level Cell STT-RAM based Non Volatile Memory Last Level Caches" improve lifetime by wear-levelling -- every cell wears out uniformly
+%"A Study of STT-RAM-based In-Memory Computing Across the Memory Hierarchy" advocates processing in STTRAM based caches
+%%TCAD, TECS, TACO, ICCD, DAC have recent STTRAM-based cache papers
+
+
+\begin{comment}
+\subsection{Instruction Criticality and the Fields Model}
+% FIXME: Re-write this subsection to organize text better.
+
+\begin{figure*}[h]
+\centering{
+  \includegraphics[width=0.85\textwidth]{figures/predictor_minimal_3.pdf}
+  \caption{(a) Example code snippet
+  (b) Data-dependency
+    Graph for code snippet in (a) according to the Fields model}
+  \label{fig:cash_fields}
+}
+\end{figure*}
+
+In an out-of-order pipeline, some instructions play a greater role in
+determining the overall performance of the instruction.
+%Prior work contains
+%a variety of different definitions and models of this notion of performance
+%criticality of an instruction~\cite{tune2001dynamic,fisk1999non,hotcold, criticalityefficientload,prefetchingcommitstalls}. Most models are intuitive approximations and
+%are easy to realize in hardware. For example, an instruction with a
+%large number of dependants can be considered to be critical, or
+%an instruction that results in a large number of commit stalls
+%can be considered to be critical.
+We employ the seminal Fields model~\cite{fields} in this work as it captures
+most aspects of both the workload as well as the processor architecture.
+
+We briefly discuss this model of criticality using the simple code snippet
+shown in Figure~\ref{fig:cash_fields}(a). Let us assume that the load instruction
+$i2$ hits in the L1 cache, while $i3$ misses at all cache levels. The dynamic
+execution of these instructions is captured in the form of a graph as shown in
+Figure~\ref{fig:cash_fields}(b). Here, each instruction is represented by 3 nodes:
+Dispatch (D), Execute (E), and Commit (C). Edges between nodes represent
+constraints in the latter's schedules.  An edge $i\xrightarrow{w} j$ indicates
+that node $j$ can be scheduled only $w$ cycles after $i$. There are seven types
+of edges possible: (i) $D-D$ edge - captures the in-order dispatch of
+instructions, (ii) $C-D$ edge - captures the constraint of the Reorder Buffer
+(ROB) being of a finite size, (iii) $E-D$ edge - captures the delay due to
+mispredicted branches, (iv) $D-E$ edge - captures the constraint that execute
+must follow dispatch, (v) $E-E$ edge - captures the data dependence between
+instructions, (vi) $E-C$ edge - captures the constraint that commit must follow
+execute, and (vii) $C-C$ edge - captures in-order commit.
+
+This fine-grained model of instruction execution helps determine the
+criticality of an instruction. The As-Soon-As-Possible (ASAP) and
+As-Late-As-Possible (ALAP) schedule of all nodes of the graph are computed
+first. This is indicated as the label of the nodes in Figure~\ref{fig:cash_fields}(b).
+The {\em slack} (or global slack ~\cite{fields2002slack}) of an instruction is
+defined as the difference between the ALAP and ASAP schedules of its Execute
+(E) node. The global slack value of an instruction is the number of cycles its
+execution could have been delayed without affecting the overall performance of
+the application. For example, in Figure~\ref{fig:cash_fields}(b), instruction $i2$
+has a global slack of $130-2=128$.  This instruction can potentially be delayed
+by $128$ cycles without affecting the overall run time of the code snippet. The
+other instructions $i1$, $i3$, and $i4$ do not have any slack, and so cannot be
+delayed without affecting the overall run time. The nodes whose global slack is
+below a certain pre-defined threshold (the threshold is determined according to
+the application of the criticality information) are said to be critical.
+
+The notion of instruction criticality has also been used to optimize various
+aspects of the processor's operation such as instruction steering in the
+execution unit clusters~\cite{fields, criticalityclustering}, and cache line
+placement and prefetching in the cache hierarchy~\cite{catch, hotcold,
+criticalityefficientload, prefetchingcommitstalls,
+criticalityprefetchingarchletters2021, hybridcomp, cachecapacityiccd2014}. We
+propose to service loads having a large slack (for example, $i2$ in
+Figure~\ref{fig:cash_fields}) from the slower (LCLL) STTRAM partition of the L1
+cache.
+%The work ``Hot-and-cold''~\cite{hotcold} is
+%similar in spirit to our proposal. This work proposes to partition the L1D
+%cache into multiple banks, each operating at a different voltage, which
+%results in the banks offering different access latencies and consuming different
+%amounts of energy. Critical cache lines are placed in banks offering lower access latency
+%(and consuming higher energy), while non-critical cache lines are placed in
+%banks offering higher access latency (and consuming lower energy).
+%If a load instruction is among the oldest $5$ instructions in the issue
+%queue at the time of issue, then it is considered critical. The resultant L1D
+%cache system consumes lesser energy as compared to a conventional SRAM based L1D cache.
+%In contrast, we consider a hybrid L1D cache that contains an STTRAM based partition.
+%The unique features of an STTRAM cell make the task more challenging.
+\end{comment}

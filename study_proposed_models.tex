@@ -1,0 +1,167 @@
+\section{The design space of slack-based criticality models}
+\label{sec:study_proposed_models}
+
+The slack-based Fields Model displays the highest $EM$ value in the Cache
+Bypass Experiment, far above the other models. This is because a slack-based
+model better captures the execution in an out-of-order processor, including
+various intricacies that determine the throughput. We note that the Fields
+Model is one point in a fairly large design space of slack-based models. The
+execution of a workload on a modern processor has many aspects that contribute
+towards determining the overall runtime, and a candidate criticality model may
+choose to include a given aspect, or skip it. The different candidate models
+thus generated will vary in their efficacy, as well as in their cost in terms
+of area, energy consumption, and latency of criticality computation.
+Additionally, the efficacy of a single model in this space will be different
+for different architectural policies, and may be higher than other models for
+some policies but lower for other policies.
+
+An important aspect to consider is the ``Critical Path Migration Problem''
+(CPMP).  A detailed model such as the Fields one accurately captures both
+static and dynamic aspects of the execution of a workload on the processor.
+Its estimate of the criticality of an instruction depends on the latter's
+dynamic execution. This execution is governed by various architectural
+policies, which in turn are guided by criticality estimates. This closed
+feedback loop can lead to an unstable system that oscillates between states.
+To elaborate using an example, let us consider the Cache Bypass Experiment.
+Suppose we predict that a load $i$, with program counter $PC_i$, is not
+critical, and so we convert its L1 hit to an L2 access.  Now, since the Fields
+Model is highly sensitive to such a change (the outgoing EE and EC edges
+corresponding to this node now have larger weights), it is possible that this
+instance of load $i$ is found to be critical. The predictor is trained
+accordingly. A subsequent instance of $PC_i$ may now be treated as critical.
+However, when analyzing this instance in the Post-Commit Buffer, it may happen
+to have a large amount of slack as it was treated as critical and therefore
+executed quickly. Thus, the predictions oscillate frequently, and this could
+lead to unstable behavior and lower performance.  This problem has also been
+discussed by other researchers in the area~\cite{catch,tune_2001}.
+
+Different models capture the different static and dynamic aspects of executing
+the given program on the given processor hardware, to different degrees. For
+example, a model may choose to include the predictions made by the branch
+predictor (which is a dynamic aspect), or may choose to not include it. A model
+that captures the dynamic aspects to a low degree is expected to suffer less
+from CPMP as the feedback from the architectural policies is now reduced.
+However, a model that captures dynamic aspects to a low degree does not reflect
+reality well, and so is expected to have low efficacy. We study this interesting
+interplay of factors by devising a range of criticality models, that vary in
+the degree to which they capture dynamic aspects.
+
+We propose the ``{\em Susceptibility Metric}'' (SM) to capture how susceptible
+a model is to CPMP. Intuitively, SM reflects how much the
+%We also compare the different models on the basis of their weighted
+%coefficients of variation of global slacks.
+global slack of the same static instruction varies during the execution.
+Formally, the {\em Susceptibility Metric} (SM) is defined as follows:
+
+{
+
+	\[ SM = \frac{\sum_{PC \in \mathbb{PC}}(\;\frac{\sigma(GS_{PC})}{\mu(GS_{PC})}\times \#dyn\_instructions_{PC}\;)}{\sum_{PC \in \mathbb{PC}}(\;\#dyn\_instructions_{PC}\;)} \]
+
+}
+
+where $\mathbb{PC}$ is the set of program counters of all the instructions that
+were executed, $\sigma$ refers to the standard deviation statistic, $\mu$
+refers to the mean statistic, $GS_{PC}$ refers to the list of global slack
+values of all the dynamic instructions whose program counter $=PC$.
+
+It bears noting that CPMP is not a purely hardware artefact. The application
+itself can be such that the same static instruction, when executed in different
+contexts (maybe reached via different control paths), exhibits varying
+criticality.
+
+\subsection{Synthesis of slack-based criticality models}
+\label{sec:study_synthesis_slack_models}
+%TODO to discuss how a graph based model is trained and used for prediction. should discuss in the context of fields somewhere earlier, and then mention here that we use the same setup.
+We propose a Facet-oriented approach to organize the space of slack-based
+criticality models, and to synthesize candidate models in a structured manner.
+We consider a total of six facets.
+
+{\em Facet 1}: we start with a basic data dependency graph that captures all
+register and memory dependences. That is, each dynamic instruction is
+represented by one node, and an edge from node $i$ to node $j$ indicates that
+$i$ produces a value that $j$ consumes. This facet is reasonably economical
+to implement, and does not largely increase the susceptibility to CPMP.
+
+{\em Facet 2}: for instructions other than loads, we consider two node weight
+options: (i) $1$ or (ii) the actual functional unit (FU) latency. Both options
+are economical, with the second being slightly more expensive. Similarly, the
+second option may lead to an increase in the susceptiblity to CPMP.
+%We denote the first option as {\tt FU1} and the second as {\tt FUa} (`a' -- actual).
+
+{\em Facet 3}: for load instructions, we consider three node weight options:
+(i) $1$, %(we denote this option as {\tt Ld1},
+(ii) $6$ (load latency when there is an L1 cache hit), %(denoted as {\tt Ld6}),
+(iii) load execution time as measured during runtime. %(denoted as {\tt Ldm} (`m' -- measured)).
+The first two options are economical, while the third is more expensive.
+Likewise, the first two options do not largely increase the susceptiblity to
+CPMP, while the third may do so.
+
+{\em Facet 4}: the time that an instruction waits for an FU to become available
+may also be factored into the node weight. We consider two options: (i) $0$
+(wait time not considered), %({\tt W0}),
+or (ii) wait time as measured during runtime. %({\tt Wm}).
+The second option is more expensive, and may also result in large increase in
+the susceptiblity to CPMP.
+
+{\em Facet 5}: for control instructions, we consider three options: (i) a
+perfect branch and target predictor ({\tt PP}), which entails no changes to the
+graph, (ii) no branch and target predictor ({\tt NP}), which is modeled by
+adding an edge (of weight $3$, as suggested in the Fields Model) between every
+control instruction $i$ and every instruction in the subsequent basic block,
+(iii) realistic branch predictor ({\tt RP}), which is modeled by adding an edge
+between every mispredicted control instruction $i$, and every instruction in
+the Post-Commit Buffer that follows it. The model's expense increases with the
+number of edges in the graph. The no predictor (NP) option is found to contribute
+towards increased susceptibility in many cases.
+
+{\em Facet 6}: with regards to store instructions, we consider whether or not
+to model two aspects. First, Total Store Order (TSO), which translates to an
+edge from store $i$ to store $j$, if $j$ is the first store after $i$ in
+program order. Second, Load-Store Ordering, which translates to an edge from
+load $i$ to store $j$ if $j$ is the first store after $i$ in program order that
+accesses the same data address. We consider two options: (i) not modeling both
+these aspects, %({\tt StN}),
+and (ii) modeling both of them. %({\tt StY}).
+The second option is more expensive. Both options do not largely increase the
+susceptiblity to CPMP.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.99\textwidth]{figs/study_devising_graph_models.pdf}
+	\caption{Synthesizing a graph-based criticality model \label{fig:study_proposed_facets}}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.85\textwidth]{figs/study_synthesized_model.pdf}
+	\caption{Illustration of a synthesized slack-based model: $<${\tt F2}$=1$, {\tt F3}$=$as measured, {\tt F4}$=0$, {\tt F5}$=$RP, {\tt F6}$=$no$>$ \label{fig:study_synthesized_model}}
+\end{figure}
+
+%\begin{table}
+%	\begin{center}
+%		\caption{Graph-based models studied in this work \label{tab:study_proposed_models}}
+%		\footnotesize
+%		\begin{tabular}{|l|c|c|c|c|c||l|c|c|c|c|c||l|c|c|c|c|c|}
+%			\hline
+%			\multirow{2}{*}{{\bf Notation}} & \multicolumn{5}{c||}{{\bf Facet}} & \multirow{2}{*}{{\bf Notation}} & \multicolumn{5}{c||}{{\bf Facet}} & \multirow{2}{*}{{\bf Notation}} & \multicolumn{5}{c||}{{\bf Facet}} \\
+%			\cline{2-6} \cline{8-12} \cline{14-18}
+%			 & 2 & 3 & 4 & 5 & 6 & & 2 & 3 & 4 & 5 & 6 & & 2 & 3 & 4 & 5 & 6 \\
+%			\hline
+%	%		{\tt F2-1\_F3-1\_F4-1\_
+%		\end{tabular}
+%	\end{center}
+%\end{table}
+
+Figure~\ref{fig:study_proposed_facets} summarizes how the six facets are considered
+to devise a graph-based criticality model. This facet-based approach can serve
+as a generic template when exploring the design space of criticality models,
+enabling designers to constructively compose models, to identify which facets
+affect their architectural policies more, and to identify how these facets are
+to be configured. Figure~\ref{fig:study_synthesized_model} illustrates one particular
+model with the same example as used earlier in Figure~\ref{fig:study_fields}. The
+{\tt GS=0} path is indicated in red.
+
+%We will follow the following notation to denote a graph-based criticality model:
+%{\tt F2-x$_2$\_F3-x$_3$\_F4-x$_4$\_F5-x$_5$\_F6-x$_6$}, where $x_2, x_4, x_6 \in \{1,2\}$
+%and $x_3,x_5 \in \{1,2,3\}$. $x_i$ refers to the option chosen with respect to Facet $i$.
+

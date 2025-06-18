@@ -1,0 +1,330 @@
+\section{Split hybrid cache architecture}
+\label{sec:cash_architecture}
+
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/cash_overview.pdf}
+	\caption{Design of the proposed Criticality-Aware Split Hybrid Cache (CASH) at the L1 level}
+  \label{fig:overview}
+}
+\end{figure}
+
+\textbf{Cache structure}: Figure~\ref{fig:overview} shows the high-level
+architecture of our proposed Criticality-Aware Split Hybrid Cache (CASH). It
+has two partitions: (i) low latency, low capacity SRAM partition, called {\tt
+$P_0$}, and (ii) longer latency, high capacity STTRAM partition, called {\tt
+$P_1$}.  The SRAM partition ({\tt $P_0$}) is smaller ($16KB$) as compared to
+that of the traditional cache ($32KB$).  This helps reduce the access latency
+of the SRAM partition to $3$ cycles ($3c$) as compared to the base case of
+$4c$. The STTRAM partition ({\tt $P_1$}) is of the same capacity as the
+traditional cache ($32KB$). Since the density of STTRAMs is over twice that of
+SRAM, the {\tt $P_1$} partition occupies less than half the area of the SRAM
+arrays of the traditional cache~\cite{apm,cacherevive,multiretention}. Thus,
+there is enough space to accommodate the two partitions and the additional logic
+and structures for managing the two partitions without incurring any area
+overhead as compared to a traditional SRAM-based L1 cache. The CASH controller has a
+Status Holding Register (SHR) that can hold a maximum of sixteen entries. Each
+SHR entry corresponds to one ongoing pipeline request. Each entry contains the
+following fields: (i) the type of request (read/write/prefetch), (ii) word
+address, (iii) word value (relevant only for stores), (iv) {\tt $P_0$} status
+(waiting for port/searching/miss), and (v) {\tt $P_1$} status. The controller also
+has a Line Write Buffer (LWB). The LWB contains twenty entries, one entry for
+each line waiting to be written to any one of the L1 partitions. The line could
+have originated from the L2, or may have originated from $P_1$ to be written to
+$P_0$ (termed a ``line migration'', which is discussed ahead). Each LWB entry
+contains the following fields: (i) address, (ii) line contents, (iii)
+destination partition ({\tt $P_0$}/{\tt $P_1$}), and (iv) status (waiting for
+port/writing).
+
+The {\tt $P_0$} and {\tt $P_1$} partitions are maintained in a strictly
+exclusive manner. This removes the need for any coherence mechanism between the
+two partitions, thereby simplifying the control logic. Such exclusivity of
+cache lines also increases the effective capacity of the proposed cache as
+compared to the traditional cache ($48KB$ as compared to $32KB$). Further, we
+assume that the private L1 cache follows the Write-Through Write-No-Allocate
+policy, while the private L2 cache follows the Write-Back policy.
+
+\textbf{Cache access}: The pipeline waits until there is space in the SHR and
+the LWB before it issues a request to the L1 cache. Upon receiving a request
+from the pipeline, the CASH controller initiates a lookup in both the
+partitions, as well as the LWB.  If the requested data is found in {\tt $P_0$}
+or the LWB, the lookup in {\tt $P_1$} is aborted. If the requested data is not
+present in {\tt $P_0$}, then a request is immediately sent to the L2 cache
+(even before the completion of the lookup in {\tt $P_1$}). Additionally, if it
+is read request, then the L1 prefetcher is exercised. If the requested data is
+found in {\tt $P_1$}, then a request to abort the search is sent to L2. Since
+modern cache operations are usually pipelined in a lock-up free manner, such an
+abort mechanism is easily realised~\cite{cacheabort2}.
+
+\textbf{Cacheline placement, eviction, and migration}:
+As motivated earlier, the idea is to place lines that serve critical loads in
+the fast {\tt $P_0$} partition, and those that serve non-critical loads in the
+slower {\tt $P_1$} partition, thereby increasing overall performance. However,
+care must be taken to reduce the number of write operations in {\tt $P_1$} because
+of its high dynamic write energy.  The chosen L1 policies must also not
+unduly increase the number of L2 accesses (including both demand and prefetch)
+as this will again increase the energy consumption since the L2 is a larger
+cache.
+
+When a line $\mathcal{L}$ arrives from the L2 level, the three predictors --
+Cacheline Criticality Predictor (CCP), Cacheline Deadness Predictor (CDP), and
+Cacheline Write-Intensity Predictor (CWP) -- are accessed to predict the
+criticality, deadness, and write-intensity of $\mathcal{L}$ respectively.
+These predictions are then used according to the procedure {\tt PlaceLine()} in
+Algorithm~\ref{alg:cash_policies} to place $\mathcal{L}$ in the L1 cache.
+
+\begin{algorithm}
+	\caption{Placement and migration policies in CASH}\label{alg:cash_policies}
+
+	\footnotesize
+	\begin{algorithmic}[1]
+		\Procedure{PlaceLine}{$\mathcal{L}$}
+			\If{$\mathcal{L}$ is dead}
+				\State bypass the L1 cache\;
+			\ElsIf{$\mathcal{L}$ is critical}
+				\State place $\mathcal{L}$ in {\tt $P_0$}\;
+			\ElsIf{$\mathcal{L}$ is write-intensive}
+				\State bypass the L1 cache\;
+			\Else
+				\State place $\mathcal{L}$ in {\tt $P_1$}\;
+			\EndIf
+		\EndProcedure
+
+\begin{comment}
+	\SetKwFunction{FEvict}{MigrateOnEvict\_$P_0$\_to\_$P_1$}
+	\Fn{\FEvict{}}{
+		\If{line $\mathcal{L}^e_0$ evicted from {\tt $P_0$} is not dead and not write-intensive}
+			{migrate $\mathcal{L}^e_0$ to {\tt $P_1$}\;}
+	}
+
+	\SetKwFunction{FMigrateZero}{MigrateOnHit\_$P_0$\_to\_$P_1$}
+	\Fn{\FMigrateZero{}}{
+		\If{access to line $\mathcal{L}^h_0$ hits in {\tt $P_0$}\\
+			$\;\;$and $\mathcal{L}^h_0$ is not dead and not write-intensive and not critical}
+				{migrate $\mathcal{L}^h_0$ to {\tt $P_1$}\;}
+	}
+\end{comment}
+
+		\Procedure{MigrateOnHit\_$P_1$\_to\_$P_0$}{}
+			\If{access to line $\mathcal{L}^h_1$ hits in {\tt $P_1$} and $\mathcal{L}^h_1$ is not dead and\\
+				$\;\;$((access is a write and $\mathcal{L}^h_1$ is write-intensive) or ($\mathcal{L}^h_1$ is critical))}
+				\State migrate $\mathcal{L}^h_1$ to {\tt $P_0$}\;
+			\EndIf
+		\EndProcedure
+	\end{algorithmic}
+
+\end{algorithm}
+
+Whenever a line is evicted from either partition, it is discarded as the L1
+level follows a Write-Through policy. We also adopt a line migration strategy
+as given by  {\tt MigrateOnHit\_$P_1$\_to\_$P_0$} in
+Algorithm~\ref{alg:cash_policies}.  This is expected to help the cache contents
+adapt to changing program phases.
+
+Whenever a line needs to be placed in any of the partitions, it is first staged
+in the LWB until a write port in the corresponding partition is available. If
+there is no place in the LWB, then the placement is not attempted.
+
+\textbf{Design of the predictors}: The CCP's design is inspired by the
+criticality predictor employed by Nori et al.~\cite{catch}. Whenever an
+instruction commits, an entry is made in a post-commit buffer. Each entry
+contains information to capture the three nodes -- Dispatch, Execute, and
+Commit -- as described in Section~\ref{sec:study_fields}.  When the buffer is
+half full, the contents are processed to determine the global slack of (the E
+nodes of) each instruction.  For each load instruction, if the global slack is
+less than the threshold (latency of the {\tt $P_1$} partition), then the load
+is deemed critical, else, it is not. A 2048-entry predictor table, that is
+indexed by the line address of the line being accessed by the load instruction,
+is trained accordingly. We employ the counter model as prescribed by Fields et
+al.~\cite{fields}. Once trained, this half of the post-commit buffer is
+discarded. A sampling-based approach is employed, and so if at commit time the
+buffer is found to be full, no entry is made. The committing of instructions
+never stalls. The area of the CCP is $~5 KB$. It is worth noting that the
+components of the CCP can be used to guide a variety of policies in addition to
+those in the hybrid cache controller such as instruction steering, scheduling,
+and prefetching~\cite{catch, hotandcold}.
+
+The CDP and the CWP are designed as done in APM~\cite{apm}, but with smaller
+dimensions. A pattern simulator unit (32-set, 6-way read, 2-way write) is
+employed to dynamically study the access patterns that the different lines in
+the cache are going through. Accordingly, dedicated predictor tables (1024
+entries; 2-bit saturating counters) for deadness and write-intensity are
+trained. The area of the CDP and the CWP together is $~1.4 KB$.
+
+\begin{comment}
+CCP:
+	Post-commit buffer: 448 entries * (3 timestamps * 12 bits + 2 parents * 9 bits) = ~3 KB
+	Predictor table: 2048 entries * 6 bits = ~1.5 KB
+CDP and CWP:
+	(as per APM) Pattern simulator: 64 * (12 * 16 + 12 * 16 + 4 * 16) = ~3.5 KB
+	Pattern simulator: 32 * (6 * 16 + 6 * 16 + 2 * 16) = ~0.9 KB
+	DBPT: 1024 * 2 = 256 B
+	WBPT: 1024 * 2 = 256 B
+Total: ~5.9 KB
+\end{comment}
+
+\begin{comment}
+\subsection{Architecture with a little more detail}
+\label{ssec:detailed_arch}
+
+\subsubsection{At the pipeline}
+\begin{verbatim}
+if SHR at L1 is full:
+    wait
+    if it is a store,
+        it can't leave the pipeline's store queue
+else:
+    send request to L1
+\end{verbatim}
+
+\subsubsection{At the L2}
+\begin{verbatim}
+if LWB at L1 is full:
+    wait
+else:
+    send request to L1
+\end{verbatim}
+
+\subsubsection{At the L1 Hybrid Cache Controller HCC}
+To note: L1 is write-through and L2 is write-back.\\
+
+{\textbf Structures:}\\
+
+HCC has a Status Holding Register (SHR) (rather than an MSHR; upon reflecting,
+it seems like modern caches would have SHRs rather than MSHRs). The SHR contains
+one entry for each ongoing pipeline request. Each entry contains the following
+fields:
+\begin{itemize}
+    \item read / write / prefetch
+    \item word address
+    \item word value (relevant only for stores)
+    \item P0 status: waiting for port / searching / miss
+    \item P1 status: waiting for port / searching / miss
+\end{itemize}
+
+HCC has a Line Write Buffer (LWB). The LWB contains eight entries, one entry for
+each line waiting to be written to any one of the L1 partitions. The line could
+have originated from the L2, or may have originated from one of the L1 partitions
+to be written to the other L1 partition. Each
+entry contains the following fields:
+\begin{itemize}
+    \item address
+    \item line contents
+    \item destination partition (P0 / P1)
+    \item status: waiting for port / writing
+\end{itemize}
+
+{\textbf Functionality:}\\
+
+\begin{itemize}
+\item When the HCC receives a read request from the pipeline,
+\end{itemize}
+\begin{verbatim}
+if found in SHR or LWB,
+    serve the request
+else
+    add to SHR
+    acquire port at P0 and search
+    acquire port at P1 and search.
+        - this step in parallel with previous one
+
+if hit in P0,
+    serve the request
+    signal P1 to abort search
+    remove SHR entry
+else,
+    request L2
+
+if hit in P1,
+    serve the request
+    signal L2 to abort
+    remove SHR entry
+\end{verbatim}
+
+\begin{itemize}
+\item When the HCC receives a write request from the pipeline,
+\end{itemize}
+\begin{verbatim}
+if found in SHR and in "waiting for port" state,
+    merge the request
+else if found in LWB and in "waiting for port" state,
+    merge the request
+else,
+    acquire port at P0 and search
+    acquire port at P1 and search.
+    - this step in parallel with previous one
+
+if hit in P0,
+    signal P1 to abort
+    perform the write
+    upon completion of write, remove SHR entry
+else,
+    request L2
+
+if hit in P1,
+    signal L2 to abort
+    perform the write
+    upon completion of write, remove SHR entry
+\end{verbatim}
+
+\begin{itemize}
+\item When the HCC receives a line from the L2,
+\end{itemize}
+\begin{verbatim}
+- serve all the waiting loads (for this line) in the SHR
+- add line to LWB
+    - this step in parallel with previous one
+- wait until oldest entry corresponding to this line
+    - in the SHR indicates "miss" in both P0 and P1. This
+    - is done to ensure that we don't end up with copies
+    - of the line in both the partitions.
+- determine if line is to be placed in P0 or P1
+- acquire corresponding port and write
+\end{verbatim}
+
+\begin{itemize}
+\item When the write of the new line received from L2 is completed,
+\end{itemize}
+\begin{verbatim}
+- LWB entry is cleared
+- if line was written in P0,
+    if P0P1_evict migration policy is enabled and space available in LWB,
+        add evicted line to LWB
+        acquire port at P1 and write
+    else,
+        discard evicted line
+else,
+    discard evicted line
+\end{verbatim}
+
+\begin{itemize}
+\item When there is a cache hit at P1,
+\end{itemize}
+\begin{verbatim}
+if line is found to be critical,
+    if P1P0_hit migration policy is enabled and space available in LWB,
+        add line to LWB and remove from P1
+        acquire port at P0 and write
+\end{verbatim}
+
+\begin{itemize}
+\item When there is a cache hit at P0,
+\end{itemize}
+\begin{verbatim}
+if line is found to be non-critical,
+    if P0P1_hit migration policy is enabled and space available in LWB,
+        add line to LWB and remove from P0
+        acquire port at P1 and write
+\end{verbatim}
+
+% (tried the following. didn't work very well) The L1 cache has a simple yet
+% powerful stream and stride prefetcher~\cite{power4}. We opt to be aggressive in
+% our prefetching because our increased L1 cache capacity yields increased
+% robustness against cache pollution. Every time there is a miss in {\tt P0}, we
+% engage the prefetcher. It is trained and then it chooses to send prefetch
+% requests to the L2. The spirit is to draw useful lines early into the low
+% latency {\tt P0}, and using the capacity of {\tt P1} to absorb the effects of
+% pollution.
+\end{comment}
+
+

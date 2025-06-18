@@ -1,0 +1,211 @@
+\section{Introduction}
+
+%\blfootnote{This work was partially supported by the Science and Engineering Research
+%Board [CRG/2020/001001], Department of Science and Technology, India.}
+
+The gap in processor computation speeds and memory access times, better known as
+the {\em Memory Wall}, continues to exist even after several decades of research
+in this direction. Several advances in processor micro-architecture, such as
+caching, prefetching, memory pipelining, and way/bandwidth partitioning, try to
+bridge this gap by providing an abstraction of a large yet fast memory store to
+the processor core.
+
+The introduction of Non-Volatile Memories (NVMs), such as Spin Transfer Torque
+Random Access Memory (STTRAM), has opened new opportunities to architect a
+memory hierarchy that supports this abstraction because the higher density and
+lower leakage power of STTRAM help increase the capacity of caches. A
+straightforward replacement of SRAM arrays with STTRAM arrays is not feasible
+because STTRAM cells suffer from two problems (elaborated in
+Section~\ref{sec:cash_related}): (i) reads and writes take longer as compared to
+traditional Static RAM (SRAM) cells (with writes taking longer than reads), and
+(ii) writes consume more dynamic energy as compared to SRAM cells. A prominent
+approach to overcome these limitations is to use STTRAMs at lower levels of the
+memory hierarchy where the accesses are fewer and access latencies are typically
+higher. This is further extended by combining the high-capacity STTRAM cache
+banks with SRAM cache banks to create hybrid caches. The SRAM bank helps reduce
+the dynamic energy consumed by holding write-intensive cache lines. A
+state-of-the-art technique under this approach also avoids writing dead (brought
+to the cache but never used) cache lines into the STTRAM bank~\cite{apm}. An
+orthogonal approach is to employ a reduced retention STTRAM caches which require
+complex refresh mechanisms, but provide for lower access latency and
+energy~\cite{relaxing_nonvolatility}.
+
+In this work, we propose a novel hybrid cache, called Criticality Aware Split
+Hybrid cache (CASH), that makes it amenable for use at the L1 level. Our
+proposed hybrid cache consists of two partitions: (i) $P_0$ - partition
+implemented using SRAM array, and (ii) $P_1$ - partition implemented using
+STTRAM array. The $P_0$ partition will hold only those cache lines that are
+likely to be accessed by critical \texttt{load} instructions -- delaying these
+\texttt{load} instructions will increase the execution time of the application,
+and the $P_1$ partition will hold cache lines that are likely to be accessed by
+delay-tolerant \texttt{load} instructions.
+
+Our characterization of the SPEC CPU2017 (elaborated in
+Section~\ref{sec:cash_characterization}) shows that the number of \texttt{load}
+instructions that have a {\em global slack} lesser than the access latency of a
+STTRAM array is small. The global slack of an instruction is the number of
+cycles it can be delayed without extending the completion time of the
+application~\cite{fields2002slack}. This observation makes it amenable to use a
+$P_0$ partition that is smaller than a traditional SRAM-based L1 cache, which
+reduces the access latency of the SRAM portion. This improves the application's
+performance by servicing critical \texttt{load} instructions faster. The higher
+density and lower leakage power of STTRAMs help implement a $P_1$ partition of a
+similar capacity as a traditional SRAM-only cache in a lesser area. Therefore,
+our hybrid L1 cache offers a higher cache capacity while occupying a similar
+area.
+
+Through extensive experimentation on the CPU2017 benchmarks, we show that our
+proposed hybrid L1 cache offers an average performance improvement of $6.1 \%$
+with a modest increase in energy consumption of $1.7 \%$ as compared to an
+SRAM-only cache occupying a similar area, thereby achieving the abstraction of a
+fast (for critical \texttt{load}s) yet large (for delay-tolerant \texttt{load}s)
+memory store.
+
+
+% In this work, we address the issue of the higher read latency in STTRAM caches
+% as compared to the conventional SRAM ones. In an STTRAM cache, we are forced to
+% perform a read using a low current over a longer duration to avoid the
+% occurrence of {\em Read Disturbance Errors}, which are inadvertent changes to
+% cell contents. We propose to accommodate this higher latency with minimal loss
+% in performance through our Criticality-Aware Split Hybrid cache (CASH). We
+% detail its design and demonstrate its efficacy at the highest-level (L1 data
+% cache). CASH uses a hybrid cache made of two memory arrays (or partitions): (i)
+% a small, low latency SRAM partition, and (ii) a large, higher latency STTRAM
+% one. The size of the proposed SRAM partition is significantly smaller than that
+% of a traditional L1D cache and therefore its access latency is lower. CASH
+% places data accessed by \texttt{load} instructions that are critical (any delays
+% in executing them will result in performance loss) in this SRAM partition.
+% Consequently, the lower access latency seen by the critical \texttt{load}
+% instructions improves performance. The STTRAM partition is of the same capacity
+% as the traditional L1D cache and holds frequently accessed but non-critical
+% data. Since the \texttt{load} instructions that access this data are
+% non-critical, the longer latency of accessing the STTRAM partition does not
+% adversely affect the performance of the application. In summary, the split as
+% well as hybrid architecture of CASH provides an abstraction of a faster, yet
+% larger L1 data cache to the pipeline. Finally, although the overall capacity of
+% CASH is larger than the traditional, baseline L1D, the higher density of STTRAM
+% does not cause any area overhead.
+% \begin{comment}
+% The success of the proposed scheme relies heavily on accurately determining the
+% criticality of \texttt{load} instructions dynamically. We use the criticality
+% model proposed by Fields et al~\cite{fields} and design an hardware that can
+% compute the {\em Global slack}~\cite{fields2002slack} of all the instructions
+% in an online manner, taking inspiration from the construction proposed by Nori
+% et al.~\cite{catch}.
+% \end{comment}
+% 
+% We conduct extensive simulations, and demonstrate that our proposed hybrid L1d
+% cache design achieves an average performance gain of $XX\%$ as compared to the
+% baseline SRAM-only cache of the same area, while reducing the energy consumption
+% in the private caches by $XX\%$.
+
+
+
+
+% \begin{itemize}
+% \item set up context of the paper: we want to improve single thread performance
+% in a general purpose CPU
+% \item memory wall: delays suffered by loads plays a huge role in determining
+% performance. cache hierarchies were developed to reduce the impact of the memory
+% wall.
+% % idea is to keep data that is expected to be used in the near-future closer to
+% % the pipeline, thereby reducing the latency of its access. caches are typically
+% % organized in modern processors as a 3-level hierarchy, with the last level
+% % shared among the different processor cores. higher level caches, that is, the
+% % caches closer to the pipeline, are typically smaller than their lower level
+% % counter parts. smaller caches have a smaller access latency.
+% these are continually improved upon by efforts in the realms of cache
+% prefetching, way partitioning, and bandwidth partitioning.
+% \item larger cache capacity is desirable at first glance, because it allows the
+% caching of a larger amount of data, and the expectation is that this will reduce
+% the miss rate. however, larger caches have greater latencies. also, larger
+% caches pose larger area and power overheads.
+% \item some researchers have proposed the use of novel memory technologies like
+% STTRAMs in the cache hierarchy. STTRAMs are highly dense and so allow us to
+% achieve greater capacity in the same chip area. also, STTRAMs consume far less
+% leakage energy as compared to the conventional SRAM. however, STTRAMs have a
+% slightly larger read latency and a significantly larger write latency as
+% compared to SRAMs. also, their dynamic energy consumptions are also higher.
+% thus, researchers have typically employed STTRAMs at the LLC where the benefit
+% of higher capacity is obvious and the drawback of higher latency is not felt
+% very severely.
+% \item in this paper, we attempt to employ STTRAMs at the L1 level. to the best
+% of our knowledge, this has not been attempted before.
+% \item we propose a hybrid L1 cache that has two partitions: a small, low latency
+% SRAM partition (experiments with partition sizes 4KB to 16KB are presented) and
+% a large (32KB), high latency STTRAM partition. the combined capacity of both the
+% partitions is greater than the baseline L1 cache, while the area occupied by the
+% proposed hybrid cache is lesser than the area of the baseline L1 cache.
+% \item the principle behind our hybrid SRAM-STTRAM L1 cache is founded on the
+% observation that in typical modern workloads, most load operations are not on
+% the critical path that determines the overall performance. for example, consider
+% a load L1 in the shadow of another load L2. L2 has missed in all the levels of
+% the cache and had to be served from the main memory. further suppose that the
+% content requested by L1 was accessed recently and so available higher up in the
+% cache hierarchy. there is no hurry for L1 to finish its execution very quickly.
+% the overall performance is going to be determined by the time taken to execute
+% L2. thus, some loads like L1 can tolerate delays in their execution without
+% affecting the overall performance. our idea is to employ the STTRAM partition to
+% store those cache lines that are frequently accessed by load instructions that
+% are not critical. cache lines frequently accessed by load instructions that are
+% critical are stored in the SRAM partition. this architecture achieves two key
+% advantages: (i) a higher capacity L1, and (ii) critical loads get their values
+% faster than they would have in the baseline since they are served from a smaller
+% SRAM cache.
+% \item our approach sees an average 7.6\% gain in CPU2017 and 10.2\% in GAPBS
+% \item organization of the rest of paper.
+% \end{itemize}
+% 
+% %old intro
+% \begin{comment}
+% The range of behaviors exhibited by modern workloads is vast, and the ``memory
+% wall'' continues to be a significant hurdle in improving the performance of many
+% of them. The memory wall problem refers to the significant difference in the
+% latencies of compute operations and memory access operations, leading to the
+% latter determining the performance of execution. Caches were introduced as the
+% first measure to scale this wall, and subsequent advancements such as cache line
+% prefetching and cache partitioning have helped further reduce the effect of this
+% problem. Recent developments such as novel memory technologies and 3D stacking
+% present exciting opportunities to reduce the effect further.
+% 
+% In this work, we introduce a novel employment of the Spin Transfer Torque Random
+% Access Memory (STTRAM) technology in the cache hierarchy, that significantly
+% reduces the effect of the memory wall and improves the performance of execution.
+% A cache made up of STTRAM cells is highly dense, and offers a much larger
+% capacity than a traditional Static Random Access Memory (SRAM) cache. The
+% leakage energy consumed is also significantly lower. However, there are two
+% important drawbacks of STTRAM caches: the read latency is slightly higher than
+% an SRAM cache of the same capacity, and the write latency is significantly
+% higher. Thus, the adoption of the STTRAM technology in the cache hierarchy must
+% be prudently done.
+% 
+% Our proposed cache hierarchy is motivated by certain key characteristics seen in
+% the data access patterns of modern workloads. Workload phases can be classified
+% based on their working set sizes. Phases with smaller working sets will not
+% benefit from higher cache capacities, but will instead benefit from lower cache
+% latencies. Phases with larger working sets will benefit from higher cache
+% capacities. The memory accesses made during these phases can further be
+% classified based on their criticality. Loosely put, an access is said to be
+% non-critical if a delay in its servicing does not significantly affect the
+% overall performance of the workload. Servicing highly critical accesses at lower
+% latencies can significantly improve the overall performance.
+% 
+% The proposal is to employ a hybrid data cache at the L1-level, with one cache
+% partition made of SRAM cells and the other made of STTRAM cells. The desire is
+% to reap the benefits of both low latency as well as large capacity. An ideal
+% realization of this hybrid cache will have all critical loads served from the
+% low-latency SRAM partition, and non-critical loads served from the high-capacity
+% STTRAM partition.
+% 
+% We first discuss essential background regarding STTRAM cells and their
+% employment in caches in Section~\ref{sec:related}. We also discuss the notion of
+% criticality and the popular definition of the same proposed by Fields et
+% al.~\cite{fields}. We next present a characterization of the popular SPEC
+% CPU2017 benchmark suite in terms of working set and criticality of memory
+% accesses to motivate the idea of hybrid caches in
+% Section~\ref{sec:characterization}. We next present an overview of the hybrid
+% cache's operation in Section~\ref{sec:overview}. This is then followed by a
+% detailed description of the architecture in Section~\ref{sec:architecture}. We
+% finally evaluate the proposal in Section~\ref{sec:eval}, and demonstrate
+% performance improvements of XX, with an area and energy overhead of a mere XX.
+% \end{comment}

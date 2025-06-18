@@ -1,0 +1,368 @@
+\section{Survey of seminal proposals}
+\label{sec:study_survey}
+
+\subsection{Survey of processor policies and optimizations based on instruction criticality}
+\label{sec:study_survey_applications}
+
+\subsubsection{Pipeline policies}
+Among the instructions currently in the pipeline, issuing critical ones before
+non-critical ones can increase overall performance~\cite{fields}.  Michaud et
+al.~\cite{ltp} choose to explicitly ``park'' less critical instruction in a
+separate structure, allowing more critical instructions to use the primary
+resources of the pipeline.  Multi-cluster pipelines, popularly used to
+circumvent the high energy consumption of uni-cluster designs, suffer from the
+issue of reduced performance because results may need to be passed from one
+cluster to the other. Steering instructions in such a way that only less
+critical instructions suffer this inter-cluster delay can help improve overall
+performance~\cite{fields, tune_2001, consequentiality}. Another popular use of
+instruction criticality in multi-cluster pipelines is to have one cluster as a
+high-performance, high power consuming one, while the other is a
+low-performance, low power consuming one. The difference could be in terms of
+functional unit complexity, select logic complexity, forwarding logic
+complexity, or/ and operating voltage and frequency. Steering more critical
+instructions to the high performance cluster and less critical instructions to
+the low performance cluster will reduce the power consumption with little
+effect on the performance~\cite{tune_2001, seng2001reducing,
+pyreddy2001evaluating, grunwald2002micro, chin2004evaluating,
+chiyonobu2003identifying, consequentiality}. Instruction criticality may also
+be employed to improve security.  Randomizing the schedules of non-critical
+instructions can reduce the effectiveness of side-channel
+attacks~\cite{chen2025paradise}.
+
+\subsubsection{Memory hierarchy policies}
+The cache replacement policy may treat cache lines accessed by critical loads
+as important, and is therefore less likely to evict them. This
+increases the chance of critical loads finding their content in the higher
+cache levels~\cite{samantika_2009, kumar2014cache}. Similarly, a cache bypass
+policy may choose to not cache lines that are accessed mostly by non-critical
+loads~\cite{samantika_2009}.  This reduces the chances of non-critical lines
+polluting the cache and removing critical lines. Following the same principle
+of reducing pollution, the cache may be organized as multiple banks, with some
+dedicated for critical lines and others for non-critical
+lines~\cite{fisk_1999}. Lebeck et al.~\cite{srinivasan_2001} propose to place
+evicted lines that are critical in a victim cache.
+
+Separating the storage for critical data and non-critical data can also provide
+energy benefits. The cache meant for non-critical data may be operated at a
+lower voltage and frequency to save power~\cite{hotandcold,
+vardhan2014exploiting, chen2014improving}. The cache meant for non-critical
+data may be made up of a different technology like Spin Transfer Torque Random
+Access Memory (STTRAM), that provides greater effective capacity (thereby
+increasing performance) and lower leakage energy consumption.
+%~\cite{cash}.
+
+Taking into account criticality can reduce the number of d-cache ports without
+sacrificing performance~\cite{samantika_2009}, reduce the energy consumption in
+the load-store queue by performing forwarding only for critical
+loads~\cite{samantika_2009}, improve the overall performance by reducing the
+latency of critical loads by ordering requests at the memory controller
+appropriately~\cite{ghose2013improving}, and reduce the performance penalty of
+maintaining data in a compressed state in the caches~\cite{jadidi2018hybrid}.
+
+\subsubsection{Guiding predictive structures}
+
+There are many predictive structures in a modern microarchitecture such as
+cache prefetchers and value predictors. When these structures predict
+correctly, the overall efficieny is increased significantly. However, when they
+mispredict, a performance penalty must be paid to recover from the
+misprediction. Thus, researchers have proposed to employ criticality to decide
+when the prediction is to be employed. When the prediction is employed in the
+context of critical instructions, the efficiency gain is significantly higher.
+When the context is one of non-critical instructions, the prediction may be
+skipped as the efficiency gain to be achieved is small, and the penalty of
+misprediction continues to be large. Instruction criticality has been used this
+way in the design of cache prefetchers~\cite{samantika_2009, catch,
+kalani2021instruction, panda2023clip}, value predictors~\cite{fields,
+tune_2001}, and in memory dependence predictors~\cite{samantika_2009}.
+Employing criticality in prefetchers also reduces the chance of unwanted lines
+polluting the cache.  An important advantage of employing criticality in
+predictive structures is that training such structures only in the context of
+critical instructions reduces the noise in the training.
+
+
+\subsection{Survey of popular instruction criticality models}
+\label{sec:study_survey_popular_models}
+
+The various criticality models discussed in the literature can be broadly
+classified as following one or more of five principles. We term the first
+principle as ``Activity". Here, the degree of activity in the pipeline is of
+prime interest. The pipeline is said to be highly active when its resources are
+well utilized, and many instructions are passing through it per unit time
+instruction $i$ that is being executed during a more active phase is considered
+not critical, while an instruction $j$ that is being executed during a less
+active phase is considered critical. The intuition is that $j$ may be an
+instruction on whom a large number of instructions in the pipeline are
+dependent (directly or indirectly), thereby resulting in a drop in pipeline
+activity while it is still executing. Thus, $j$ is deemed critical to
+determining the performance of the pipeline. Likewise, $i$ is considered
+non-critical because when it is being executed, a large number of instructions
+are also being executed. Heuristics based on activity can be economically
+implemented as they require only a few simple counters.
+
+We term the second principle as ``Age". In this approach, the older
+instructions in the pipeline are deemed more critical than newer ones. The
+intuition behind this is that if an instruction is relatively older in the
+pipeline and still being executed, then it is likely that many dependants of it
+are in the pipeline waiting to execute. Thus, this instruction is critical to
+determining the performance of the pipeline.  Heuristics based on age can be
+economically implemented as they require simple tracking of the positions of
+instructions within the pipeline structures like the Reorder Buffer (ROB),
+Instruction Window (IW), and the Load-Store Queue (LSQ).
+
+We term the third principle as ``Producer-Consumer Relationship". In this
+approach, the instruction with more consumers of its result (direct or
+immediate data dependants) is considered more critical. The intuition behind
+this is that the execution of such an instruction can enable the execution of a
+larger number of instructions. Such heuristics may be more expensive to
+implement than the previous ones as a counter for every dynamic instruction may
+be required.
+
+We term the fourth principle as ``Dependence Graph". This extends the previous
+principle, and considers indirect data dependants as well. Intuitively, an
+instruction that has a large number of dependants (direct and indirect) can be
+considered critical.  Some works propose to mark an instruction as critical if
+its dependence graph contains some expensive instruction like a mispredicted
+branch. Such heuristics are more expensive to implement that the previous ones
+as the graph needs to be built, maintained, and traversed for analysis.
+
+We term the fifth principle as ``Slack". Here again, a graph relationship
+between all the instructions in the pipeline is first determined. Next, a
+schedule of the instructions is determined, with an edge $ij$ of weight $w$ in
+the graph requiring that the instruction $j$ is scheduled $w$ time units after
+instruction $i$.  Intuitively, an instruction is deemed critical if any delay
+induced to it results in an overall increase in the graph's scheduled runtime.
+If an instruction can be delayed without affecting the overall graph runtime,
+then it is said to have slack.  This is more complex to implement than the
+other approaches, but is found to be the most effective, as we will see in
+Section~\ref{sec:study_study_popular}.
+
+%\begin{table}[h!]
+	\begin{center}
+		\footnotesize
+		\begin{longtable}{|c|c|c|p{8cm}|}
+		\caption{Summary of popular criticality models in the literature \label{tab:study_survey_popular_models}}
+%		\begin{tabular}{|c|c|c|p{9cm}|}
+		 \\
+
+\hline \multicolumn{1}{|c|}{\textbf{Notation}} & \multicolumn{1}{c|}{\textbf{Citation}} & \multicolumn{1}{c|}{\textbf{Principle}} & \multicolumn{1}{c|}{\textbf{Description}} \\ \hline
+\endfirsthead
+
+\multicolumn{4}{c}%
+{{\bfseries \tablename\ \thetable{} -- continued from previous page}} \\
+\hline \multicolumn{1}{|c|}{\textbf{Notation}} & \multicolumn{1}{c|}{\textbf{Citation}} & \multicolumn{1}{c|}{\textbf{Principle}} & \multicolumn{1}{c|}{\textbf{Description}} \\ \hline
+\endhead
+
+\hline \multicolumn{4}{|r|}{{Continued on next page}} \\ \hline
+\endfoot
+
+\hline \hline
+\endlastfoot
+%			\hline
+%			{\bf Notation} & {\bf Citation} & {\bf Principle} & \multicolumn{1}{c|}{\bf Description} \\
+%			\hline
+			{\tt LSQOLD} & \cite{srinivasan_1998} & Ag & Oldest load in the LSQ is considered critical (this model is described for loads only). \\%Srinivasan_1998_1
+			{\tt QOLD} & \cite{tune_2001} & Ag & Each cycle, oldest instruction in the IW is considered critical. \\%Tune_1999_1
+			{\tt QOLDDEP} & \cite{tune_2001} & Ag + PCR & Each cycle, an instruction that produces a value consumed by the oldest instruction in the IW is considered critical. \\%Tune_1999_2
+			{\tt ALOLD} & \cite{tune_2001} & Ag & Each cycle, oldest instruction in the ROB is considered critical. \\%Tune_1999_3
+			{\tt ISSUERATE} & \cite{fisk_1999} & Ac & A sliding window of the number of instructions issued per cycle is maintained. To determine if a load is critical (this model is described for loads only), when the corresponding line is brought to the cache (cache hits are non-critical), if the number of values in the window above a certain threshold is small, then the load is deemed critical. \\%Fisk_1999_1
+			{\tt QCONS} & \cite{tune_2001} & PCR & Each cycle, the instruction whose result is used by the most instructions is considered critical. \\%Tune_1999_4
+			{\tt FREED3} & \cite{tune_2001} & PCR & Each cycle, if the completion of execution of an instruction makes at least three instructions in the instruction queue ready to execute, then the completing instruction is marked. \\%Tune_1999_5
+			{\tt ONEHOP} & \cite{samantika_2009} & PCR + Ac & The number of direct or one-hop dependants of instructions is maintained in a PC-indexed table. To estimate whether a given instruction is critical, if the corresponding dependant count has a high value or has been highly variable in the history, then it is considered critical. Else, non-critical. Additionally, this model states that when the issue rate is large enough, all instructions are treated as non-critical. \\
+			{\tt DEPGRAPHDEPTH} & \cite{srinivasan_1998} & DG & If the depth of the data dependency graph of an instruction (in cycles) is large, then it is considered critical. \\%Srinivasan_1998_2
+			{\tt LEBECK\_2001} & \cite{srinivasan_2001} & DG + Ac & An instruction is considered critical if (i) its dependency graph contains a mispredicted branch, (ii) its dependency graph contains a load that missed in the L1 cache, or (iii) the number of independent instructions issued in $n$ cycle window after concerned load's issue is small (this model is defined for loads only). \\%Srinivasan_2001
+			{\tt LOADDEP} & \cite{fisk_1999} & DG & If the number of dependants of the load added to the IW during the miss (hits are non-critical) is large, it is considered critical (this model is described for loads only). \\%Fisk_1999_2
+			{\tt FIELDS} & \cite{fields,fields2002slack} & S & High fidelity model of an out-of-order pipeline. Described in Section~\ref{sec:study_fields}. \\
+			\hline
+			
+			\hline
+			\multicolumn{4}{|l|}{Ac: Activity, Ag: Age, PCR: Producer-Consumer Relationship, DG: Dependence Graph, S: Graph Slack} \\
+			\multicolumn{4}{|l|}{LSQ: Load-Store Queue, IW: Instruction Window, ROB: Reorder Buffer} \\
+			\hline
+%		\end{tabular}
+		\end{longtable}
+	\end{center}
+%\end{table}
+
+Table~\ref{tab:study_survey_popular_models} lists the various criticality models
+proposed in the literature, along with the principle guiding them, as well
+as a succinct description. The effectiveness of these models is evaluated in
+Section~\ref{sec:study_study_popular}.
+
+There are various proposals regarding instruction criticality estimation
+statically and in software~\cite{tullsen1998computing, litz2022crisp}. Such
+estimates can then be used to guide compilers, or to include criticality
+estimates in the program definition to be used by some hardware structure
+during execution. In this work, we focus on dynamic instruction criticality
+estimation only.
+
+\subsubsection{The Fields Model of instruction criticality}
+\label{sec:study_fields}
+
+The seminal model by Fields et al.~\cite{fields}, which we will refer to in
+this work as the Fields model, is based on the fifth principle {\em slack}.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.99\textwidth]{figs/study_fields.pdf}
+%	\vspace{-0.2cm}
+	\caption{Illustration of the instruction criticality model proposed by Fields et al.~\cite{fields}}
+\label{fig:study_fields}
+%	\vspace{-0.4cm}
+\end{figure}
+
+{\em Construction of the graph}: Figure~\ref{fig:study_fields}(a) shows an example
+code snippet, and Figure~\ref{fig:study_fields}(b) shows the graphical representation
+of it as proposed in the Fields Model. Each dynamic instruction is represented
+by three graph nodes -- one for its decode in the processor ({\tt D} node), one
+for its execution ({\tt E} node), and one for its commit/ retirement ({\tt C}
+node). An edge from any node $x$ to node $y$ with a weight $w$ indicates that
+the event captured by $y$ must begin at least $w$ cycles after the event
+captured by $x$ (nodes are not given weights in the Fields Model).  The decode
+node of instruction $i$, $D_i$, has an edge with weight $1$ to the execute node
+of the same instruction, $E_i$, to capture that the execution of an instruction
+may begin only after it has been decoded, and that the decode operation takes
+$1$ cycle. Such an edge is called a $DE$ edge. An $EC$ edge captures the
+requirement that an instruction may commit only after its execution has
+completed and the result has been written to the system state. The weight of an
+$EC$ edge is equal to the latency of execution plus $1$. An $EE$ edge captures
+data dependencies between instructions. In Figure~\ref{fig:study_fields}, it can be
+seen that instructions $i1$ and $i2$ depend on $i0$. Accordingly, the graph has
+the edges $E_0E_1$ and $E_0E_2$, each with weight $1$ as an add operation is
+assumed to take $1$ cycle to execute in this example. It is important to note
+that for load instructions, the latency of execution is as measured during
+execution because its value depends upon the cache level at which the requested
+data was found. $DD$ edges capture the requirement that the decode of
+instructions happen in-order. Every $k^{th} DD$ edge has a weight of $1$ and
+the rest of the $DD$ edges have a weight of $0$, where $k$ is the decode width
+of the pipeline. Similarly, $CC$ edges capture the requirement that the commit
+of instructions happen in-order. In the running example, we assume a decode
+width and commit width of $2$. $CD$ edges are used to capture the aspect that
+the reorder buffer is of a finite size $l$ -- a $0$-weight edge is included
+from every $C_i$ to $D_{i+l}$ to model that the $(i+l)^{th}$ instruction may
+enter the pipeline only after the $i^{th}$ instruction has left the pipeline.
+In the running example, we assume a reorder buffer size of $4$, resulting in
+the edges $C_0D_4$, $C_1D_5$, and $C_2D_6$. When a branch misprediction is
+detected, the instruction from the correct path must be fetched to the
+pipeline. This is modeled as an $ED$ edge with weight reflecting the latency
+of bringing an instruction to the pipeline. In Figure~\ref{fig:study_fields}, the
+misprediction of branch instruction $i5$ is modeled with the edge $E_5D_6$.
+
+{\em Scheduling the nodes}: Once the graph is constructed, the
+as-soon-as-possible (ASAP) schedule of each node is computed, with the ASAP
+schedule of the {\tt D} node of the first dynamic instruction set to $0$. Then,
+the as-late-as-possible (ALAP) schedule of each node is computed, with the ALAP
+schedule of the {\tt C} node of the last dynamic instruction set to its ASAP
+schedule. In one definition of criticality, all those instructions whose {\tt
+E} nodes have equal ASAP and ALAP schedules are deemed to be critical to the
+overall performance of the application. In Figure~\ref{fig:study_fields},
+instructions $i0$, $i2$, $i4$, $i5$, and $i6$ (denoted in red) are deemed to be
+critical as if any of them are delayed, the overall runtime of the application
+increases.
+
+{\em The concept of Slack}: The notion of criticality is further enriched with
+the concept of {\em slack}~\cite{fields2002slack}.  The difference between the
+ALAP schedule and the ASAP schedule of a node is termed its ``global slack''
+(GS). It is the number of cycles the event associated with the node can be
+delayed without increasing the overall runtime of the application. For example,
+in Figure~\ref{fig:study_fields}, the execution of $i1$ can be delayed by up to
+$11-2=9$ cycles, and the overall runtime of the application will remain
+unchanged at $30$. ``Local slack'' refers to the number of cycles an
+instruction can be delayed without delaying any of its immediate children. For
+example, in Figure~\ref{fig:study_fields}, instruction $i3$ can be delayed by up to
+$9$ cycles without delaying its only child $i5$. Based on the processor policy
+that is to be guided by the criticality information, the processor architect
+may choose a slack definition ($GS$ or $LS$) and an appropriate threshold $t$,
+and may treat instructions whose slack is less than $t$ as critical. Tune et
+al.~\cite{tautness} define a complementary metric named ``{\em tautness}'',
+which is defined as the number of cycles by which the overall execution time is
+reduced, when the result of the given instruction is assumed to be immediately
+available. Thus, tautness tells us how critical an instruction is.
+
+{\em Discussion on implementation}: Though the Fields model is one of high
+fidelity, implementing it economically is challenging. Fields et
+al.~\cite{fields} propose a token-passing approach to identifying critical
+instructions. We maintain a buffer that stores the graph corresponding to the
+last $k$ instructions committed, where $k$ is the size of the reorder buffer.
+A larger buffer is not needed because the edge $E_iE_j$ can fall on the
+critical path only if $i<j<(i+k)$.  Every instruction that commits is added to
+the graph/ buffer (overwriting older entries in first-in-first-out order). When
+an entry $i$ is made, a token corresponding to it is instantiated and the entry
+``holds'' it. Then, the ``last-arriving'' edges are determined -- that is, for
+each node corresponding to $i$, the edge that determines its earliest possible
+schedule is identified. If the source nodes of these edges are holding any
+tokens, then these tokens are added to the corresponding node of $i$. When it
+is time for $i$ to be removed from the buffer, we estimate its criticality by
+seeing if any of the recently added entries in the buffer hold a token
+corresponding to $i$. If so, then it means that $i$ is an ancestor of a
+recently committed instruction, and is critical in determining the performance
+of the latter. Such an instruction can hence be estimated to be critical. Nori
+et al.~\cite{catch} employ a slightly different method to implement the Fields
+model. Here, the number of entries in the additional graph buffer is twice the
+size of the reorder buffer. Just like in the previous approach, committed
+instructions are added to the buffer and last arriving edges are ascertained.
+When the buffer fills up, the buffered graph is {\em walked} in the reverse
+direction over the last arriving edges to determine all the instructions on the
+critical path. The buffer is then flushed. Note that the previous two
+approaches help identify instructions whose global slack is zero ($GS=0$), and
+are not applicable to alternate criticality definitions where an instruction
+with global slack less than some threshold $t$ is to be deemed critical.
+
+\subsection{Timely estimation of an instruction's criticality}
+\label{sec:study_predictor_models}
+
+As discussed, the criticality of instructions is determined at runtime, and is
+used to guide architectural policies and optimizations.  Let us consider the
+example of a cache placement policy, where we have to choose between different
+cache banks to find the best one to place a cache line. In this case, we could
+choose to employ the {\tt ALOLD} model, where the load instruction that
+accessed the line is deemed critical if it is at the head of the ROB. Such a
+straight-forward approach to determining instruction criticality may not be
+always possible. For example, suppose the application is a steering policy in a
+multi-cluster pipeline.  Then a model like {\tt ALOLD} may trivially report
+non-critical for all instructions. This is because the criticality estimation
+is being done at steering time, which is quite early in the lifetime of an
+instruction, and is highly unlikely that it will be at the head of the ROB at
+this point.
+
+The more common setup is to employ a criticality predictor. It is trained on
+observations made in the pipeline, and when an estimate needs to be made, this
+predictor is consulted. In the above example of a steering policy employing the
+{\tt ALOLD} policy, in each cycle, the predictor is trained to treat the oldest
+instruction in the ROB as critical, and to treat the rest of the instructions
+that commit in the same cycle as non-critical. At the time of steering, the
+predictor is consulted to get an estimate of the criticality of the instruction
+being steered. This estimate is based upon the history seen by the predictor.
+Such predictors contain tables of counters that are typically indexed using the
+program counter of an instruction.  The literature contains many counter
+defintions, with the most popular being simple 2-bit saturating counters and
+6-bit hysterisis counters~\cite{fields,fields2002slack}. In the latter, when
+encountered with a critical instance, the training increments the counter by 8,
+whereas a non-critical instance causes a decrement by 1.  A counter value
+greater than 8 results in a ``critical'' prediction. Thus, this counter is more
+likely to predict critical than a saturating counter.
+
+%When evaluating popular models in the literature, we have employed predictor
+%structures as described in the corresponding papers. When evaluating our
+%proposed models, we have considered 2-bit saturating counter ({\tt 2SAT\_CTR})
+%and 6-bit hysterisis counter ({\tt 6HYS\_CTR}).
+%TODO should we say this somewhere
+
+\subsubsection{Training and prediction in slack-based models}
+\label{sec:study_training_slack_based_models}
+
+In slack-based models like the Fields Model, an additional {\em Post-Commit
+Buffer} (PCB) is maintained~\cite{fields,catch}. The size of this buffer is of
+the order of the size of the ROB ($1x-3x$). The constitution of each buffer
+entry depends upon the criticality model and the type of analysis sought.  For
+example, in the Fields Model, the three nodes -- $D$, $E$, and $C$ -- are
+maintained.  When an instruction is committed, an entry corresponding to it is
+made in the PCB. At this time, all graph edges terminating at this entry are
+determined.  When the buffer fills up, the graph is then analysed to detect the
+critical instructions. For example, this might mean finding all those
+instructions whose global slacks are lesser than some threshold. Based on this
+detection, the predictor tables are trained. During this phase of graph
+analysis, the pipeline is not stalled.  Either the instructions committed
+during this time are stored in a staging buffer, or they are simply discarded.
+The latter is effectively a sampling-based approach to scalable training, and
+is not particularly harmful to the quality of the training in practice.
+

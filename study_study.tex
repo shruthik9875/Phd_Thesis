@@ -1,0 +1,126 @@
+\section{Experimental study of the popular criticality models}
+\label{sec:study_study_popular}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.6\textwidth]{figs/study_plot_prior_models.pdf}
+	\caption{Efficacy of the popular criticality models in the Cache Bypass Experiment \label{fig:study_plot_prior_models}}
+\end{figure}
+
+We study the efficacy of the popular criticality models in the Cache Bypass
+Experiment.  It is important to note that these findings are for the Cache
+Bypass Experiment, and the conclusions may differ to some extent when a
+different architectural policy is studied.
+
+We find that the slack-based approach taken by the Fields Model displays the
+highest efficacy metric ($0.47$), significantly higher than the other models.
+We can thus infer that the Fields Model best captures the criticality of
+instructions in the Cache Bypass Experiment.  The second best model is {\tt
+QOLDDEP} ($0.29$). These two models strike a reasonable balance between
+performance loss and hit conversion, finding a good number of non-critical hits
+to convert. The Fields model achieves similar performance as {\tt QOLDDEP}, but
+finds many more L1 hits to convert to L2 accesses.  Other models are either too
+conservative and mark most instructions as critical, like {\tt QCONS} and {\tt
+DEPGRAPHDEPTH}, or they are too aggressive and mark most instructions as
+non-critical, thereby incurring large performance losses.
+
+It bears noting that achieving an efficacy metric value of $1.0$ may not be
+possible in many workloads. Converting all L1 hits to L2 accesses without any
+impact on the performance may be possible only for some workloads.  The
+performance of such workloads depends less on the execution latency of loads
+that hit in the L1 cache, and more on other factors such as, for example, the
+execution latency of arithmetic instructions.
+
+\subsection{Study of the Fields Model}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.99\textwidth]{figs/study_plot_fields.pdf}
+	\caption{Efficacy of the Fields Model in the Cache Bypass Experiment \label{fig:study_plot_fields}}
+\end{figure}
+
+Figure~\ref{fig:study_plot_fields} studies the Fields Model in greater detail. We see
+that the ideal $EM$ value of $1.0$ is almost reached in the {\tt imagick} and
+{\tt wrf} benchmarks. These benchmarks have a good number of load instructions
+that hit at the L1 level ($13\%$ and $9\%$ of the total dynamic instructions
+respectively). Even so, delaying them all by sending them to the L2 level
+resulted in negligible loss in performance, because in these benchmarks, the
+performance is dominated by chains of arithmetic operations. In many benchmarks
+such as {\tt blender} and {\tt fotonik3d}, a healthy balance of hit conversions
+and performance loss is achieved, leading to high $EM$ values.  However, in
+other benchmarks like {\tt lbm} and {\tt nab}, the model predicts most loads
+that hit at L1 as non-critical and induces a delay in their execution, but this
+led to high performance losses.
+
+\subsection{The importance of the counter model and the criticality threshold}
+\label{sec:study_counter_threshold_study}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\textwidth]{figs/study_plot_threshold_counter_studies.pdf}
+	\caption{Studying the effect of different counter models and threshold choices on the Fields criticality model \label{fig:study_plot_threshold_counter_studies}}
+\end{figure}
+
+Figure~\ref{fig:study_plot_threshold_counter_studies} shows our observations when
+the counter model and the criticality threshold was varied while employing
+the Fields Model in the Cache Bypass experiment. We see that the performance
+ratio is usually higher with the {\tt 6HYS\_CTR}, which is because this counter
+is biased towards marking instructions as critical, as discussed in Section~\ref{sec:study_predictor_models}.
+Consequently, the conversion ratio is higher with {\tt 2SAT\_CTR}.
+
+\begin{algorithm}
+	\caption{Apportion slack between load instructions in the Post-Commit Buffer (PCB)
+	\label{alg:apportioning}}
+\footnotesize
+\begin{algorithmic}[1]
+
+	\State compute $GS$ of all instructions in the PCB
+
+	\For{all load instructions $i$ that hit in the L1 cache}
+		\State $i.DelayTolerance = i.GS / ($number of $i$'s ancestors and descendants that are load instructions that hit in the L1 cache$)$
+		\State $i.TrainAsCritical = true$
+	\EndFor
+
+	\While{true}
+		\State $i \gets $ instruction with $i.TrainAsCritical=true$ and highest $DelayTolerance$
+		\If{$i.DelayTolerance >= 9$}
+			\State $i.TrainAsCritical = false$
+			\State reduce $GS$ of all $i$'s ancestors and descendants by $9$, and recompute their $DelayTolerance$
+		\Else
+			\State break
+		\EndIf
+	\EndWhile
+
+	\For{all load instructions $i$ that hit in the L1 cache}
+		\State train predictor according to $i.TrainAsCritical$
+	\EndFor
+
+\end{algorithmic}
+\end{algorithm}
+
+Three threshold schemes were studied: an instruction is deemed critical
+if (i) its global slack is equal to 0 ({\tt GS=0}), (ii) its global
+slack is less than 9 ({\tt GS<9}) (the latency of an L2 access is $9$ cycles),
+(iii) its apportioned slack is less than $9$ ({\tt AS<9}). The choice
+of apportioning strategy itself is a vast space to explore. We employed
+the algorithm presented in Algorithm~\ref{alg:apportioning} to perform
+the apportioning.
+
+{\tt GS<9} marks more loads as critical as compared to {\tt GS<0}, leading to
+fewer conversions and higher performance. Similarly, {\tt AS<9} marks more
+loads as critical than {\tt GS<9}, leading to even fewer conversions. The highest
+value of $EM$ was seen with $<${\tt GS<0}, {\tt 6HYS\_CTR}$>$. Despite
+displaying lower $EM$ values, {\tt AS<9} is an important threshold choice. We
+noted that the Fields Model with the {\tt GS=0} threshold led to huge losses in
+performance in the {\tt nab} benchmark (performance ratio of $0.04$). This
+strategy forced the conversions of nearly all the loads that hit in the L1
+cache (conversion ratio of $0.92$). However, as noted in Section~\ref{sec:study_anc},
+the {\tt nab} benchmark contains some critical loads that are serially
+dependent on each other. Thus, the delays added to these loads are additive in
+their contribution to the overall runtime, leading to large performance losses.
+Employing an apportioning scheme ensures a more conservative conversion, and
+the slack shared between instructions are not exploited by all of them.  Our
+apportioning scheme achieves a performance loss of $0$, with a conversion ratio
+of $0.08$, in the {\tt nab} benchmark.
+
+

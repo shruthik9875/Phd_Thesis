@@ -1,0 +1,290 @@
+\section{Criticality-aware Cache Bypass Experiment}
+\label{sec:study_experiment}
+
+We compare the efficacy of the different instruction criticality models using a
+criticality aware Cache Bypass Experiment. This experiment is inspired by the
+``oracle studies'' put forth by Nori et al.~\cite{catch}. In this experiment,
+cache hits corresponding to load instructions deemed non-critical are treated
+as cache misses, and are served from the next cache level. We call these {\em
+hit conversions}. Since the hits are converted to misses, the execution latency
+of these load instructions is increased. However, if they are non-critical
+instructions, then this induced delay should have no effect on the overall
+performance of the application. A good criticality model is one that results in
+a large number of hit conversions, with a low reduction in overall performance.
+
+\subsection{Modified cache functionality}
+\label{sec:study_cache_functionality}
+
+\begin{algorithm}
+\caption{Cache operation when a load request $l$ is received in the criticality aware Cache Bypass Experiment
+	\label{alg:cache_functionality}}
+\footnotesize
+\begin{algorithmic}[1]
+
+%	\State {\tt \#loads}++
+
+	\If{$l.addr$ is present in the Miss Status Holding Register (MSHR)}
+		\State add $l$ to MSHR
+		\State return
+	\EndIf
+
+	\If{$l.addr$ is present in the cache}
+		\State update line replacement policy information
+		\State {\tt \#hits}++
+		\If{predict($l$) == CRITICAL}
+			\State respond with requested line content to requesting cache / pipeline
+		\Else
+			\State {\tt \#hit\_conversions}++
+			\State send $l$ to lower cache level, which will respond directly to requesting cache / pipeline
+		\EndIf
+	\Else
+		\State send $l$ to lower cache level
+		\State add $l$ to MSHR
+		\State exercise this cache's prefetcher
+	\EndIf
+
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:cache_functionality} describes the functioning of the cache
+when a load request is received. {\tt \#hits} denotes the number of load
+requests that hit at the cache, and {\tt \#hit\_conversions} denotes the number
+of load hits that were converted to misses. We conduct this experiment at
+the L1 cache level and study the findings.
+
+\subsection{Experimental setup}
+\label{sec:study_experimental_setup}
+
+\begin{table}[h]
+	\caption{Simulation parameters of the base system \label{tab:study_sim_params_base}}
+%	\vspace{-0.4cm}
+	\scriptsize
+	\begin{tabular}{|l|l||l|l||l|l|}
+		\hline
+		\textbf{Parameter} & \textbf{Value} & \textbf{Parameter} & \textbf{Value} & \textbf{Parameter} & \textbf{Value} \\
+		\hline
+%  \multicolumn{4}{|c||}{Pipeline} & \multicolumn{2}{|c|}{Memory}\\
+%  \hline
+		Micro-op Cache & \makecell{384 ways, 6 uops/way} & Branch predictor & TAGE-SC-L & L1-i cache & 32KB, 8-way, 4c lat \\
+		\hline
+		Rename Width & 6 & Register Files & 280 int, 224 vec & L1-d cache & 48KB, 12-way, 6c hit \\
+		\hline
+		RS & 160-entry & Issue width & 10 & L2 cache & 1280KB, 20-way, 15c hit \\
+		\hline
+		ROB & 352-entry & Commit width & 6 & L3 cache & 3MB/core, 12-way, 46c hit \\
+		\hline
+		LSU & \makecell{128 load, 72 store entries \\ 2 loads, 2 stores per cycle} & & & Main mem & 87c lat \\
+		\hline
+	\end{tabular}
+%	\vspace{-0.2cm}
+\end{table}
+
+We used the Tejas architectural simulator~\cite{tejas} to evaluate our
+proposal.  We considered the Intel Tiger Lake~\cite{spectre, tigerlake} as our
+base architecture. Table~\ref{tab:study_sim_params_base} gives the details of the
+simulation parameters of the base processor. We implemented stride and stream
+prefetchers into all caches. We integrated the publicly available TAGE-SC-L
+implementation~\cite{tage_sc_l}. We simulated 19 out of the 23 benchmarks of
+the SPEC2017 benchmark suite~\cite{spec2017} ($ref$ input). We determined the
+representative portion of each benchmark of both the suites using
+SimPoint~\cite{sherwood2002automatically} and simulated 10 million instructions
+from it.
+
+\subsection{Always Not-Critical model}
+\label{sec:study_anc}
+We begin our studies with studying the simplistic Always Not-Critical ({\tt
+ANC}) model that deems every load as not critical. Thus, every load access that
+hits in the L1 cache is converted to an access to the lower level cache.
+Studying this model helps us establish a reference point against which other
+criticality models may be contrasted with.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{"./figs/study_base_vs_anc.pdf"}
+	\caption{Studying the Always Not-Critical model with the Cache Bypass Experiment \label{fig:study_anc}}
+\end{figure}
+
+The basic expectation is that workloads with more loads that hit at the L1 will
+incur a greater loss in performance because these load requests will be
+converted to L2 accesses.  However, Figure~\ref{fig:study_anc} shows that this
+correlation does not always hold.  While some benchmarks like {\tt blender}
+have a good number of L1 hits and also incur a large performance loss, other
+benchmarks like {\tt imagick} do not incur much of a performance loss despite
+having a good number of L1 hits. Similarly, while some benchmarks like {\tt
+lbm} have a small number of L1 hits and incur a small performance loss, other
+benchmarks like {\tt exchange2} incur a high performance loss despite having a
+small number of L1 hits.
+
+To explain this, we investigate the criticality of the loads that hit at the L1
+level.  Specifically, we consider the global slack of these load instructions,
+as defined by Fields Model, and classify the loads with global slack less than
+$9$ cycles as critical loads.  We choose this threshold because the access
+latency of the L2 cache is $9$ cycles, and a load that is converted from an L1
+hit to an L2 access is expected to take an additional $9$ cycles to complete.
+Figure~\ref{fig:study_anc} shows the percentage of critical L1 hits in each
+benchmark.  The expectation is that workloads with more critical loads that hit
+at the L1 will incur a greater loss in performance.  This is seen in benchmarks
+like {\tt mcf}, {\tt exchange2}, and {\tt gcc} where there is a good number of
+critical L1 hits and the performance loss is high. Likewise, in benchmarks like
+{\tt imagick} and {\tt wrf}, the number of critical L1 hits is low and the loss
+in performance is also low. However, in benchmarks like {\tt nab} and {\tt
+namd}, the number of critical L1 hits is low, but the performance loss is high.
+Likewise, in benchmarks like {\tt x264} and {\tt povray}, the number of
+critical L1 hits is very high, but the corresponding loss in performance is not
+as significant.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.8\textwidth]{"./figs/study_apportioning_effect_patterns.pdf"}
+	\caption{Effect of the Cache Bypass Experiment on different relationship patterns between loads that hit at the L1 cache \label{fig:study_apportioning_effect_patterns}}
+\end{figure}
+
+\begin{table}[h]
+	\centering
+	\caption{Occurrences of different serialization patterns (see Figure~\ref{fig:study_apportioning_effect_patterns} for notation) in the SPEC CPU2017 benchmarks \label{tab:study_apportioning_effect_patterns}}
+	\scriptsize
+	\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+		\hline
+		                 & {\tt blender} & {\tt cactuBSSN} & {\tt cam4}    & {\tt exchange2} & {\tt fotonik3d} & {\tt gcc}       & {\tt imagick}   & {\tt lbm} \\
+		\hline
+		low slack loads  & S, SC         & -               & -             & -               & -               & S, SC           & -               & -         \\
+		high slack loads & -             & -               & -             & -               & -               & S               & -               & -         \\
+		\hline
+		                 & {\tt leela}   & {\tt mcf}       & {\tt nab}     & {\tt namd}      & {\tt omnetpp}   & {\tt perlbench} & {\tt povray}    & {\tt wrf} \\
+		\hline
+		low slack loads  & S, SC         & S, SC           & S             & S               & S, SC           & S, SC           & -               & -         \\
+		high slack loads & S             & S               & -             & -               & -               & S               & -               & -         \\
+		\hline
+				 & {\tt x264}    & {\tt xalancbmk} & {\tt xz}      &                 &                 &                 &                 &           \\
+		\hline
+		low slack loads  & -             & -               & S, SC         &                 &                 &                 &                 &           \\
+		high slack loads & -             & -               & -             &                 &                 &                 &                 &           \\
+		\hline
+	\end{tabular}
+\end{table}
+
+
+To understand this better, we study the relationships between different load
+instructions that hit at the L1.  Figure~\ref{fig:study_apportioning_effect_patterns}
+lists common relationship patterns seen in workloads, and studies the effect of
+converting L1 hits to L2 accesses in each of them.  In pattern (a), despite
+there being $3$ highly critical L1 hits (GS = 0), converting them to L2
+accesses increases the runtime by just $9$ cycles as the instructions are on
+different parallel paths, and so the delays incurred by them are not additive.
+In contrast, in pattern (b), the delays are additive and so the increase in
+runtime is $27$ cycles. Similary, in pattern (c), the delays are additive
+resulting in a $18$ cycle increase. This pattern is interesting as the
+relationship between the load instructions is not simple data dependence (as in
+(b)), but involves a control instruction as well. The result of the first load
+is used to decide a branch or jump target (or the result of a predicated
+instruction), and the second load follows this instruction in program order. If
+this control instruction is mispredicted, then the second load must definitely
+execute after the first, leading to a serialization.  This pattern is quite
+common and seen in many benchmarks. Patterns (b) and (c) are seen occurring in
+{\tt blender}, {\tt gcc}, {\tt leela}, {\tt mcf}, {\tt omnetpp}, {\tt
+perlbench}, and {\tt xz}.  Pattern (b) is seen occurring in {\tt nab} and {\tt
+namd}. The other benchmarks mostly show pattern (a).
+
+A similar analysis can be done regarding non-critical L1 hits. The basic
+expectation is that since the loads are not critical, delaying them should have
+no effect on the overall performance. However, we find again that the
+relationships among the loads plays an important role. In pattern (d) in
+Figure~\ref{fig:study_apportioning_effect_patterns}, delaying the loads results in no
+overall performance loss as each of the loads can tolerate a delay of $9$
+cycles. However, in patterns (e) and (f), the induced delays are additive and
+hence lead to an overall performance loss. Such patterns are seen in {\tt
+leela}, {\tt mcf}, {\tt perlbench} and {\tt gcc}. In the remaining benchmarks,
+either pattern (d) was seen, or some amount of serialness in the relationships
+between the load instructions was seen, but it was not enough to affect the
+overall runtime. These observations are summarized in
+Table~\ref{tab:study_apportioning_effect_patterns}. This notion of the presence or
+absence of serialness between loads helps explain why the performance loss is
+high in the {\tt nab} and {\tt namd} benchmarks in Figure~\ref{fig:study_anc}, and
+why the performance loss is low in the {\tt x264} and {\tt povray} benchmarks.
+
+%TODO should we include code snippets for patterns (a) to (f) from SPEC2017?
+
+Fields et al.~\cite{fields2002slack} discuss this notion of serialness by
+defining another feature for each instruction called Apportioned Slack. They
+recognize that not all instructions can be simultaneously delayed by an amount
+equal to their respective global slacks.  Instead, the global slack that is
+shared between instructions must be apportioned among them, thereby ensuring
+that the overall runtime does not increase. We discuss apportioning further in
+Section~\ref{sec:study_counter_threshold_study}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.7\textwidth]{"./figs/study_delay_half_miss.pdf"}
+	\caption{Example illustrating the masking of the delay induced by the Cache Bypass Experiment because of a half-miss experienced by a dependent load \label{fig:study_delay_half_miss}}
+\end{figure}
+
+There is another reason why delaying an instruction can result in negligible
+overall performance loss. Figure~\ref{fig:study_delay_half_miss} describes an example
+scenario. Suppose a load $i$ accesses address $a$ and finds that it is a miss
+at all higher cache levels. While it is waiting for the value to be accessed
+from the lower cache levels or main memory, suppose a load $j$ accesses address
+$b$ (out-of-order pipelines allow instructions not dependent on $i$ to proceed)
+and it is an L1 cache hit. Now suppose, we determine $j$ as non-critical, and
+so we force it to access the L2 cache. Now, suppose a load $k$ is dependent on
+$j$, and accesses address $a$. The basic expectation is that since $j$ was
+delayed, $k$'s completion would be delayed by the same amount as its issue
+would be delayed.  However, this does not happen. $k$ is a ``half-miss'' --
+whenever the value corresponding to $a$ is brought to the L1 cache as a
+response to the load $i$, $k$ also uses the same value.  Thus, despite $j$
+being delayed, there is no increase in the execution completion time of $k$
+($k$ completes at the same time in both Figures~\ref{fig:study_delay_half_miss}(a)
+and ~\ref{fig:study_delay_half_miss}(b)). This pattern occurs often in modern
+workloads, and is not explicitly captured by popular models such as the Fields
+Model.  A similar pattern is one where the load $i$ triggers a prefetch that
+satisfies load $k$.
+
+It may be noted that the Always Critical ({\tt AC}) model is simply the base
+case where every load that arrives at the concerned cache is treated as
+critical and is served from the cache if the contents are available.
+
+\subsection{Metric for evaluating the efficacy of criticality models}
+We compare the different criticality models on the basis of the following {\em
+Efficacy Metric} ($EM$). The Efficacy Metric of model $\mathfrak{M}$ is given
+by
+
+{%\footnotesize
+
+%	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} (\frac{{\tt \#hits\_converted}_{\mathfrak{M},b}}{{\tt \#hits}_b} \times \frac{(min(max(0, ({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})),1))}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} ) }{|\mathbb{B}|} \]
+	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} EM_{\mathfrak{M},b} }{|\mathbb{B}|} \]
+
+}
+
+{%\footnotesize
+
+%	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} (\frac{{\tt \#hits\_converted}_{\mathfrak{M},b}}{{\tt \#hits}_b} \times \frac{(min(max(0, ({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})),1))}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} ) }{|\mathbb{B}|} \]
+	\[ EM_{\mathfrak{M},b} = {\tt conversion\_ratio}_{\mathfrak{M},b} \times {\tt performance\_ratio}_{\mathfrak{M},b} \]
+
+}
+
+{%\footnotesize
+
+	\[ {\tt conversion\_ratio}_{\mathfrak{M},b} = \frac{{\tt \#hit\_conversions}_{\mathfrak{M},b}}{{\tt \#hits}_b} \]
+
+}
+
+{%\footnotesize
+
+	\[ {\tt performance\_ratio}_{\mathfrak{M},b} = \frac{({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} \]
+
+}
+
+
+where $\mathbb{B}$ is the set of SPEC CPU2017 benchmarks, ${\tt
+\#hit\_conversions}_{\mathfrak{M}, b}$ denotes the number of L1 hits converted in
+benchmark $b$ when model $\mathfrak{M}$ is employed, ${\tt IPC}_{\mathfrak{M},
+b}$ denotes the corresponding performance in terms of instructions per cycle,
+and ${\tt \#hits}_b$ denotes the number of load hits at the concerned cache in
+benchmark $b$ (in the base case -- {\tt AC} model).
+
+The value of $EM$ ranges from $0$ to $1$, with a higher value indicating a
+better criticality model. A perfect criticality model will have $EM=1$ : all L1
+hits are converted to L2 accesses ($conversion\_ratio=1$), and the
+corresponding loss in performance is zero ($performance\_ratio=1$).  $EM_{\tt
+ANC}$ comes out to be $0$ because the $performance\_ratio$ evaluates to $0$,
+while $EM_{\tt AC}$ comes out to be $0$ as well because the $conversion\_ratio$
+evaluates to $0$.

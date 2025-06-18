@@ -1,0 +1,437 @@
+\section{Evaluation}
+\label{sec:cash_eval}
+\subsection{Experimental setup}
+
+%TODO: remove 4KB, 1 cycle
+%TODO: compare with 64KB L1 STTRAM. Call this Low Current Long Latency (LCLL). cite "smash read" [DAC2015] and "selective restore" [ASPDAC 2016]
+%TODO: compare with APM
+%TODO: compare with 16KB SRAM with 3-cycle latency (may not work in our favor)
+%TODO: compare with hypothetical 64KB L1 with 4-cycle latency
+%TODO: compare with design points where only criticality aware placement heuristics and only write aware heuristics are employed. the latter could be the same as APM.
+
+\begin{comment}
+\begin{table*}
+\caption{Simulation Parameters}
+\label{tab:cash_sim_params}
+\footnotesize 
+\bgroup
+\def\arraystretch{1.15}
+\begin{tabular}{|p{2.1cm}|p{0.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|}
+  \hline
+  \multicolumn{4}{|c|}{\textbf{Base processor}} & \multicolumn{4}{c|}{\textbf{Hybrid L1-d cache}} \\
+  \hline
+  microarchitecture & \multicolumn{3}{l|}{Intel Kaby Lake} & & \multicolumn{3}{l|}{ } \\
+  L1 i-cache & \multicolumn{3}{l|}{SRAM, 32KB, 8-way, 4c lat} & {\tt P0} & \multicolumn{3}{l|}{SRAM, 16KB, 8-way, 3c lat, 0.5c/access B/W} \\
+  Base L1 d-cache & \multicolumn{3}{l|}{SRAM, 32KB, 8-way, 4c lat, 0.5c/access B/W} & {\tt P1} & \multicolumn{3}{l|}{STTRAM, 32KB, 8-way,} \\
+  L2 cache (unified) & \multicolumn{3}{l|}{SRAM, 256KB, 4-way, 12c lat, 0.5c/access B/W} & & \multicolumn{3}{l|}{8c read lat, 4c/read B/W} \\
+  L3 cache (unified) & \multicolumn{3}{l|}{SRAM, 4MB, 16-way, 44c lat, 2c/access B/W } & & \multicolumn{3}{l|}{105c write lat, 4c/write B/W} \\
+  Main memory & \multicolumn{3}{l|}{132c latency} & & \multicolumn{3}{l|}{} \\
+  \hline
+  \multicolumn{8}{|c|}{\textbf{Relative energy parameters (relative to 32KB SRAM cache)}} \\
+  \hline
+  \multicolumn{2}{|c|}{Cache} & \multicolumn{1}{c|}{4KB SRAM} & \multicolumn{1}{c|}{8KB SRAM} & \multicolumn{1}{c|}{16KB SRAM} & \multicolumn{1}{c|}{32KB SRAM} & \multicolumn{1}{c|}{256KB SRAM} & \multicolumn{1}{c|}{32KB STTRAM} \\
+  \multicolumn{2}{|l|}{Relative dyn energy /read} & \multicolumn{1}{r|}{0.322} & \multicolumn{1}{r|}{0.500} & \multicolumn{1}{r|}{0.758} & \multicolumn{1}{r|}{1.000} & \multicolumn{1}{r|}{5.688} & \multicolumn{1}{r|}{0.909}\\
+  \multicolumn{2}{|l|}{Relative dyn energy /write} & \multicolumn{1}{r|}{0.322} & \multicolumn{1}{r|}{0.500} & \multicolumn{1}{r|}{0.758} & \multicolumn{1}{r|}{1.000} & \multicolumn{1}{r|}{5.688} & \multicolumn{1}{r|}{36.970}\\
+  \multicolumn{2}{|l|}{Relative leakage energy /ns} & \multicolumn{1}{r|}{0.179} & \multicolumn{1}{r|}{0.372} & \multicolumn{1}{r|}{0.678} & \multicolumn{1}{r|}{1.152} & \multicolumn{1}{r|}{10.715} & \multicolumn{1}{r|}{0.053} \\
+  \hline
+\end{tabular}
+\egroup
+\end{table*}
+\end{comment}
+
+\begin{table}
+	\centering
+\caption{Simulation Parameters}
+\label{tab:cash_sim_params}
+\footnotesize 
+\bgroup
+\def\arraystretch{1.15}
+  \begin{tabular}{|p{2.1cm}|r|r|r|}
+  \hline
+  \multicolumn{4}{|c|}{\textbf{Base processor}} \\
+  \hline
+  microarchitecture & \multicolumn{3}{l|}{Intel Kaby Lake} \\
+  L1 i-cache & \multicolumn{3}{l|}{SRAM, 32KB, 8-way, 4c lat} \\
+  Base L1 d-cache & \multicolumn{3}{l|}{SRAM, 32KB, 8-way, 4c lat, 0.5c/access B/W} \\
+  L2 cache (unified) & \multicolumn{3}{l|}{SRAM, 256KB, 4-way, 12c lat, 0.5c/access B/W}  \\
+  L3 cache (unified) & \multicolumn{3}{l|}{SRAM, 4MB, 16-way, 44c lat, 2c/access B/W } \\
+  Main memory & \multicolumn{3}{l|}{132c latency} \\
+  \hline
+  \multicolumn{4}{|c|}{\textbf{Hybrid L1-d cache}} \\
+  \hline
+  {\tt $P_0$} & \multicolumn{3}{l|}{SRAM, 16KB, 8-way, 3c lat, 0.5c/access B/W} \\
+  {\tt $P_1$} & \multicolumn{3}{l|}{STTRAM, 32KB, 8-way,} \\
+   & \multicolumn{3}{l|}{8c read lat, 4c/read B/W; 105c write lat, 4c/write B/W} \\
+  \hline
+  \multicolumn{4}{|c|}{\textbf{Relative energy parameters (relative to 32KB SRAM cache)}} \\
+  \hline
+	  \multicolumn{1}{|c|}{Cache} & \multicolumn{1}{c|}{dyn energy /read} & \multicolumn{1}{c|}{dyn energy /write} & \multicolumn{1}{c|}{leakage energy /ns} \\
+	  \multicolumn{1}{|c|}{16KB SRAM} & \multicolumn{1}{r|}{0.758} & \multicolumn{1}{r|}{0.758} & \multicolumn{1}{r|}{0.678} \\
+	  \multicolumn{1}{|c|}{32KB SRAM} & \multicolumn{1}{r|}{1.000} & \multicolumn{1}{r|}{1.000} & \multicolumn{1}{r|}{1.152} \\
+	  \multicolumn{1}{|c|}{256KB SRAM} & \multicolumn{1}{r|}{5.688} & \multicolumn{1}{r|}{5.688} & \multicolumn{1}{r|}{10.715} \\
+	  \multicolumn{1}{|c|}{32KB STTRAM} & \multicolumn{1}{r|}{0.909} & \multicolumn{1}{r|}{36.970} & \multicolumn{1}{r|}{0.053} \\
+  \hline
+\end{tabular}
+\egroup
+\end{table}
+
+We used the Tejas architectural simulator~\cite{tejas} to evaluate our proposed
+architecture. The simulation configurations were tuned to resemble the Intel
+Kaby Lake architecture. We implemented stride and stream prefetchers in all
+caches (including the L1 i-cache). We integrated the publicly available
+TAGE-SC-L branch predictor implementation~\cite{tage_sc_l} into the simulator.
+Table~\ref{tab:cash_sim_params} gives the details of the simulation parameters used
+for evaluating the proposal. The Cacti-STT~\cite{cactistt} tool was used to
+derive the parameters of the different SRAM and STTRAM
+caches~\cite{sttram_scaling_roadmap}. For the STTRAM cache parameters, we have
+considered the cache to be non-volatile in this evaluation. We do not explore
+reduced retention alternatives in this work although it could give better
+results provided an efficient refresh mechanism is incorporated.
+
+ 
+We simulated 19 out of the 23 benchmarks of the SPEC CPU2017 benchmark suite.
+We used the $ref$ inputs. We determined the representative portion of each
+benchmark using SimPoint~\cite{sherwood2002automatically} and simulated 100
+million instructions from it.
+
+%We study two different size configurations of the hybrid cache: (i) {\tt
+%8KB\_32KB}, and (ii) {\tt 16KB\_32KB}, where the configuration {\tt xKB\_32KB}
+%denotes a hybrid cache which is composed of a $xKB$ SRAM-based cache and a
+%$32KB$ STTRAM-based cache.
+%We also study the effect of applying three different migration policies {\tt
+%P0P1\_evict}, {\tt P0P1\_hit}, and {\tt P1P0\_hit}, which were defined in
+%Section~\ref{sec:cash_architecture}.
+
+
+\subsection{Results}
+
+\subsubsection{Performance improvement}
+\begin{figure*}
+\centering
+\includegraphics[width=0.9\textwidth]{figs/cash_hybrid_IPC.pdf}
+\caption{Performance evaluation of the proposed split hybrid L1 cache}
+\label{fig:cash_hybrid_IPC}
+% TODO: should we include a bar for 16K saying that simply having a lower
+% latency cache is not sufficient? this may help because in the later hit rate
+% figure, we are neither reporting a great increase in hit rate, nor a large
+% number of P1 hits
+
+\end{figure*}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.9\textwidth]{figs/cash_hybrid_mem_access.pdf}
+\caption{Comparison of the {\em Memory access penalties} (MAP) observed in
+  different L1 cache systems}
+\label{fig:cash_hybrid_mem_access}
+\end{figure*}
+
+\begin{comment}
+\begin{figure*}
+\centering
+\includegraphics[width=0.95\textwidth]{figs/cash_hybrid_energy.pdf}
+\caption{Energy evaluation of the proposed split hybrid L1 cache}
+\label{fig:cash_hybrid_energy}
+\end{figure*}
+\end{comment}
+
+
+We first present the analysis of the improvement in performance brought about
+by CASH. Figure~\ref{fig:cash_hybrid_IPC} shows the observations. On average, CASH
+achieves an average performance improvement of $6.1\%$ in the SPEC CPU2017
+suite as compared to the baseline system, with a maximum performance
+improvement of $52.5\%$ in the {\tt lbm} benchmark. 
+
+We begin delving deeper by first comparing against a system that has a $16$ KB
+SRAM L1 cache with a $3$ cycle latency (equivalent to {\tt $P_0$} in our
+proposal). We find that CASH outperforms this cache in almost all of the
+benchmarks, and on average as well (see Figure~\ref{fig:cash_hybrid_IPC}). This
+indicates that L1 capacity is important for application performance. We next
+consider a hypothetical system that has a $48$ KB L1 cache with a $1$ cycle
+latency. This is a manifestation of our desired cache with a large capacity and
+a small latency. Benchmarks {\tt exchange2}, {\tt imagick}, and {\tt wrf} show
+no change in performance when run on this hypothetical system, indicating that
+the performance of these benchmarks is predominantly determined by factors other
+than the L1 cache performance such as branch behavior or structural hazards.
+Without considering these three benchmarks, CASH provides an average performance
+improvement of $7.2\%$. As seen in Figure~\ref{fig:cash_hybrid_IPC}, CASH also
+outperforms the hypothetical $<48KB, 1c>$ cache on average. This is because CASH
+is criticality-aware and promotes the availability of critical lines closer to
+the pipeline (instead of operating on the principle of locality alone).
+
+\begin{comment}
+Some benchmarks like XX benefit largely from the reduced latency of the {\tt P0}
+partition
+Class A benchmarks (e.g., $cactuBSSN$, $xalancbmk$) are expected to benefit from
+low L1 cache latency. As our {\tt P0} partition provides low latency, we see a
+significant performance improvement with the hybrid cache ($8.9\%$, $19.7\%$
+respectively). The benchmarks that are highly amenable to prefetching (e.g.,
+$fotonik3d$, $lbm$) also see their performances significantly improved because
+the hybrid cache prefetcher is triggered by {\tt P0} misses, which are more
+frequent than the L1 misses in the base case. Class B benchmarks (e.g.,
+$blender$, $gcc$, $perlbench$) are expected to benefit from both a moderate L1
+cache capacity as well as a low L1 cache latency. As our hybrid cache possesses
+both of these desirable qualities, we see a significant improvement in this case
+as well ($6.7\%$, $4.8\%$, $6.9\%$ respectively). Class C benchmarks (e.g.,
+$exchange2$, $imagick$, $wrf$) are expected to be insensitive to changes to the
+L1 cache. As expected, our hybrid cache provides no performance changes when
+serving most of the Class C benchmarks. However, one Class C benchmark $x264$
+displayed a good improvement of $4.7\%$ respectively. The reason for this is
+the effect of the hybrid cache prioritising critical cache lines. There was no
+loss in performance 
+
+We additionally compare the performance of our proposal against APM~\cite{apm}
+in Figure~\ref{fig:cash_hybrid_IPC_energy}. APM is an architecture of a hybrid
+SRAM-STTRAM designed to operate at the last level cache. We adopt their
+approach at the L1 level for this study. We present the results of the
+experiment which employed a 32-entry pattern simulator with 6-way read
+associativity and 2-way write associativity as this showed the best performance
+with the lowest energy consumption. We observed that APM achieved an average
+performance improvement of $XX\%$. Some benchmarks gained significant
+performance from APM, while others lost performance. APM chooses to move
+write-intensive lines away from the STTRAM partition, and to not cache dead
+lines (lines expected to not be read further in the near future) in either
+partition. Our studies show that our criticality-directed approach that
+attempts to accommodate the larger latency of the {\tt P1} partition makes a
+better use of the hybrid cache at the L1 level, and consequently achieves
+higher performance.
+
+% TODO: Add iso-resource to the graph
+We also studied the performance of an iso-capacity SRAM-based L1D cache ($48KB,
+5c$ cache). We observed an average performance loss of $1$\% as compared to the
+baseline. We also studied the performance of a SRAM-based L1D cache which is of
+the same size as our {\tt P0} partition ($16KB, 3c$ cache). We observed an
+average performance gain of $0.3$\% as compared to the baseline. In contrast,
+our proposed hybrid cache significantly outperformed these two L1 cache
+designs.  We also compared against a hypothetical L1D cache of $48KB$ capacity
+and $1c$ latency.  We observed a performance improvement of XX which is not
+significantly greater than that achieved by our hybrid cache.
+\end{comment}
+
+We additionally compare against the seminal hybrid cache design APM~\cite{apm}
+(see Figure~\ref{fig:cash_hybrid_IPC}), which was designed for the Last Level Cache.
+We implemented it at the L1 level, which is made up of a 16 KB, 3 cycle latency
+SRAM partition, and a 32 KB, 8-cycle read latency, 105-cycle write latency,
+STTRAM partition. We present the results of the experiment which employed a
+32-entry pattern simulator with 6-way read associativity and 2-way write
+associativity as this showed the best performance with the lowest energy
+consumption. APM chooses to move write-intensive lines away from the STTRAM
+partition, and to not cache dead lines in either partition. However, APM is not
+cognizant of the STTRAM partition having a higher read latency than the SRAM
+partition. As a result, we find that when APM is directly implemented at the L1
+level, there is an average performance loss of $1.5\%$. Thus, it is imperative
+to incorporate some measure like criticality in the policies of a hybrid
+SRAM-STTRAM cache to accommodate the higher read latencies of STTRAM-based
+caches.
+
+To further understand the impact of having criticality-aware cache
+policies, we define a new metric {\em memory access penalty} (MAP):
+
+$$
+\text{MAP} = \frac{\sum_{i \in loads} max(0, exec_i - slack_i)}{\text{total number of loads}}
+$$\\
+where $exec_i$ and $slack_i$ are the execution latency and the global slack of
+a load instruction $i$ respectively. Intuitively, if a lower value of MAP is
+observed, it indicates that critical data was often available closer to the
+pipeline, which in most cases is expected to translate to higher performance.
+
+% (as a counter-example, in Class C benchmarks,
+% the value of the MAP metric has little bearing on the overall performance of
+% the application).
+
+Figure~\ref{fig:cash_hybrid_mem_access} shows the MAP for the baseline system and
+the system with CASH at the L1 level. It can be seen that
+in benchmarks like {\tt fotonik3d}, {\tt lbm}, {\tt omnetpp}, {\tt x264}, and
+{\tt xalancbmk}, CASH achieved a significantly lower memory access penalty as
+compared to the base case. This translated to significant performance gains (as
+seen in Figure~\ref{fig:cash_hybrid_IPC}).
+
+% \begin{figure*}
+% \centering
+% \includegraphics[width=0.85\textwidth]{figs/cash_hybrid_hit_rate.pdf}
+% \caption{Study of the L1 cache hit rates observed in the base case and the proposed hybrid case}
+% \label{fig:cash_hybrid_hit_rate}
+% \vspace{-0.2cm}
+% \end{figure*}
+% 
+% Figure~\ref{fig:cash_hybrid_hit_rate} shows the hit rates achieved in the base and in
+% the proposed hybrid cache cases. The latter is further detailed with the
+% fraction of hits that occurred in each partition of the hybrid cache. We observe
+% no significant trends in the overall hit rates -- some benchmarks showed a
+% slightly better hit rate in the base case, while others showed a slightly better
+% hit rate in the hybrid case. However, our hybrid cache ensures that most of
+% these hits are for critical loads, and that most of these critical load hits
+% occur in the lower latency {\tt P0} partition. This results in the higher
+% overall performance achieved. In $imagick$, a class C benchmark, a significant
+% number of accesses hit in the large latency {\tt P1}, but this did not result in
+% any reduction in performance indicating that the accesses were non-critical
+% ones. $lbm$ also saw a lot of accesses to {\tt P1}, but still gained
+% performance. This shows that accesses to {\tt P1} need not adversely affect the
+% overall performance.
+% % TODO: in an effort to explain the low number of P1 hits, should we say
+% % something like our predictor is a bit biased towards predicting critical
+
+\subsubsection{Energy consumption}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\columnwidth]{figs/cash_energy_base_hybrid.pdf}
+\caption{Breakdown of the average energy consumed (relative to the total energy
+  consumed in the base case)}
+\label{fig:cash_energy_base_hybrid}
+\end{figure}
+
+\begin{comment}
+\begin{figure*}
+\begin{tabular}{ccc}
+  \begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\columnwidth]{figs/cash_hybrid_migration_policy.pdf}
+  \caption{Efficacy of different migration policies (A: {\tt P0P1\_evict}, B:
+    {\tt P0P1\_hit}, C: {\tt P1P0\_hit}}
+  \label{fig:cash_hybrid_migration_policy}
+  \end{minipage}
+& 
+  \begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\columnwidth]{figs/cash_hybrid_P0_size.pdf}
+  \caption{Effect of varying the size of the {\tt P0} partition}
+  \label{fig:cash_hybrid_P0_size}
+  \end{minipage}
+&
+  \begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\columnwidth]{figs/cash_energy_16K_4K.pdf}
+  \caption{Average energy consumed (relative to the total energy in {\tt
+      16KB\_32KB})}
+  \label{fig:cash_energy_16K_4K}
+  \end{minipage}
+
+\end{tabular}
+
+\end{figure*}
+\end{comment}
+
+We next study the relative change in the energy consumed
+by the private portion of the data memory hierarchy (L1 d-cache, L2 cache, and
+all its associated circuitry). Figure~\ref{fig:cash_energy_base_hybrid} shows the
+observations. We observed that, on average (geomean), CASH consumes an excess of
+$1.7\%$ energy as compared to the base system.
+
+We analyze the energy consumption further. We see that CASH consumes lesser
+leakage energy ($10.1\%$ less) as compared to the baseline, which is due to two
+reasons: (1) the {\tt $P_1$} partition being STTRAM-based consumes low leakage
+energy, (2) the application completes execution in lesser time. CASH, however,
+consumes greater dynamic energy ($29\%$ more). On studying the different
+components of the dynamic energy consumed, we see that although CASH consumes
+lesser dynamic energy in the L1 SRAM ($24.7\%$ less; since {\tt $P_0$} is
+smaller than the base L1 cache), CASH consumes more dynamic energy at the L2
+level ($25.2\%$ more). CASH also has the {\tt $P_1$} component ($15.7\%$ of the
+total dynamic energy) that is not present in the base system. Though {\tt
+$P_1$} is STTRAM-based and therefore write operations to it are
+energy-intensive, CASH employs write-intensity-aware and deadness-aware
+policies to reduce the number of writes to this partition (see the bars ``P1
+core-write hit'' and ``P1 fill'' in Figure~\ref{fig:cash_energy_base_hybrid}),
+thereby keeping the {\tt $P_1$} dynamic energy low. Performance is not
+sacrificed as CASH attempts to keep lines that have high reuse and that serve
+critical loads closer to the pipeline. To study the energy consumption further,
+we experiment with a version of CASH that is only criticality-aware (see the
+red bars in Figure~\ref{fig:cash_energy_base_hybrid}), and does not consider the
+write-intensity and deadness of blocks. This version of CASH displays an
+average energy consumption overhead of $57.4\%$. It has a large number of write
+operations in the {\tt $P_1$} partition -- both due to core-writes as well as
+due to line placements. This leads to a large {\tt $P_1$} dynamic energy
+consumption ($65\%$ of the total dynamic energy). Thus, it is imperative to
+take write-intensity and deadness into account while designing the policies of
+a hybrid SRAM-STTRAM cache.
+
+\begin{comment}
+We see that the leakage energy consumed is larger
+than the dynamic energy in the base case, whereas it is lower in the case of the
+hybrid cache. This is because the $32KB$ SRAM-based L1 in the base case is
+replaced by a smaller $16KB$ SRAM-based {\tt P0}, and the leakage energy
+consumed by the $32KB$ STTRAM-based {\tt P1} is low (see
+Table~\ref{tab:cash_sim_params}). Also, the improvement in performance reduces the
+amount of time during which the leakage energy is spent. However, the dynamic
+energy consumed in the hybrid case is higher than in the base case. Analyzing
+the dynamic energy consumption further, we see that {\tt P0} in the hybrid case
+consumes lesser energy than L1 in the base case because of its smaller capacity.
+A good amount of dynamic energy is consumed in {\tt P1} by write requests from
+the pipeline, as well as by the placement of lines received from L2. This is
+because write operations to an STTRAM cell are expensive (see
+Table~\ref{tab:cash_sim_params}). L2 dynamic energy is slightly higher in the hybrid
+case because {\tt P0} misses also result in L2 accesses (and {\tt P0} misses are
+higher than the L1 misses in the base case due to its smaller capacity).
+
+As write operations to an STTRAM cell are expensive, workloads with a large
+number of writes to {\tt P1} results in a larger dynamic energy consumed in the
+hybrid case as compared to the base case. Write operations may be due to store
+instructions from the processor core, or due to the placement of lines received
+from the L2. In workloads, like $lbm$ both these categories of writes to the
+{\tt P1} are high, resulting in a larger energy overhead. On the other hand, in
+benchmarks like $xalancbmk$, the lines placed in {\tt P1} are not very
+write-intensive. Thus, the dynamic energy in these cases isn't very high.
+Coupled with the lower leakage energy, $xalancbmk$ consumes lower energy in the
+hybrid cache as compared to the base case. For other benchmarks like $wrf$, the
+lines placed in the STTRAM see accesses for a long time before being evicted.
+Since the number of line replacements in the STTRAM are low in number, the
+dynamic energy isn't very high in this case either.
+\end{comment}
+
+\begin{comment}
+\subsubsection{Migration policy studies}
+% \begin{figure}
+% \centering
+% \includegraphics[width=0.85\columnwidth]{figs/cash_hybrid_migration_policy.pdf}
+% \caption{Efficacy of different migration policies (A : Migration On Eviction
+%   from {\tt P0} to {\tt P1}; B : Migrate On Hit from {\tt P0} to {\tt P1}; C : Migrate On
+%   Hit from {\tt P1} to {\tt  P0})}
+% \label{fig:cash_hybrid_migration_policy}
+% \vspace{-0.2cm}
+% \end{figure}
+We study the efficacy of the three proposed migration policies: {\tt
+  P0P1\_evict}, {\tt P0P1\_hit}, and {\tt P1P0\_hit}. We experimented with all
+eight configuration combinations, obtained by toggling each of the three
+policies. Figure~\ref{fig:cash_hybrid_migration_policy} summarizes our observations.
+It can be seen that in terms of performance, two configurations perform the
+best: {\tt P1P0\_hit} employed with the other two turned off ({\tt --C}), and
+both {\tt P0P1\_evict} and {\tt P1P0\_hit} employed together with {\tt
+  P0P1\_hit} turned off ({\tt A-C}). Among these two configurations, {\tt --C}
+consumes lesser private cache energy. This is because the number of
+energy-intensive writes to the STTRAM partition is reduced which is a
+consequence of the {\tt P0P1\_evict} migration not being employed here. Hence,
+we find the employment of only the {\tt P1P0\_hit} policy to be the most
+desirable configuration.
+
+\subsubsection{P0 size studies}
+% \begin{figure}
+% \begin{center}
+% \includegraphics[width=0.85\columnwidth]{figs/cash_hybrid_P0_size.pdf}
+% \caption{Effect of varying the size of the {\tt P0} partition}
+% \label{fig:cash_hybrid_P0_size}
+% \end{center}
+% \vspace{-0.2cm}
+% \end{figure}
+
+% \begin{figure}
+% \begin{center}
+% \includegraphics[width=0.85\columnwidth]{figs/cash_energy_16K_4K.pdf}
+% \caption{Breakdown of the average energy consumed (relative to the total energy
+%   consumed in the hybrid cache case with a $16KB$ SRAM {\tt P0})}
+% \label{fig:cash_energy_16K_4K}
+% \end{center}
+% \vspace{-0.2cm}
+% \end{figure}
+We study the effect of varying the size of the {\tt P0} partition. We consider
+sizes of $4KB$, $8KB$, and $16KB$ (see Table~\ref{tab:cash_sim_params} for detailed
+parameters). The {\tt P1} partition is kept fixed at $32KB$. The {\tt P1P0\_hit}
+migration policy is employed, with the other two migration policies are turned
+off. Figure~\ref{fig:cash_hybrid_P0_size} summarizes our observations. It can be seen
+that with increasing size of the {\tt P0} partition, the performance marginally
+decreased as the latency of the {\tt P0} partition is also increasing. In terms
+of energy, it can be seen that with increasing {\tt P0} partition size, the
+energy consumed decreases. We analyse this trend further in
+Figure~\ref{fig:cash_energy_16K_4K}. The increased capacity of the SRAM partition
+allows more lines to be placed there, thereby reducing the number of
+energy-intensive writes to the STTRAM partition. Also, the increased capacity of
+{\tt P0} increases the hits here, thereby reducing the number of accesses
+(including cancelled accesses) to the L2, which further reduces the dynamic
+energy.
+\end{comment}

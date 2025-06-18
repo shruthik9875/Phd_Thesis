@@ -1,0 +1,195 @@
+\section{Introduction}
+\label{sec:cbca_intro}
+
+Modern general purpose processor cores can be thought of as having two
+components, a front-end and a back-end. The back-end is responsible for
+executing instructions and the front-end is responsible for providing a steady
+stream of instructions to the back-end. There are two broad strategies to
+organize functional units present in the back-end -- a unified
+architecture~\cite{skylake} or a clustered architecture~\cite{power10,power8}.
+In the former, there is a single scheduler that issues instructions into the
+functional units. In the latter, the functional units are grouped into
+clusters, and each cluster has its own scheduler. The instructions are steered
+into the clusters appropriately for execution. Instructions are typically not
+allowed to migrate from one cluster to another after they are steered.
+% The former achieves superior performance but is difficult to implement.
+
+Multi-cluster systems have one scheduler per cluster. Each cluster has a
+smaller reservation station, as well as fewer number of functional units and
+execution lanes. This simplifies the scheduler as well as reduces the number of
+read ports of the physical register file associated with each cluster.
+Therefore, the overall design of each cluster is simpler as compared to the
+single-cluster system. As a consequence, the critical path through the cluster
+is shorter.  However, multi-cluster systems have a major drawback. The results
+produced by the instructions executing in one cluster may be required by
+instructions executing in a different cluster. Therefore, inter-cluster
+forwarding is necessary and such inter-cluster result buses becomes a
+bottleneck to performance as well as consume a large amount of area and power.
+Several policies such as load-balancing, register dependence based, and
+criticality based~\cite{fields2002slack} have been proposed in the past to
+reduce the inter-cluster traffic and thus improve the overall efficiency of
+multi-cluster systems. This work too proposes a technique to improve the
+overall efficiency of multi-cluster systems.
+
+The state-of-the-art front-end uses micro-architectural elements such as a
+branch predictor, a micro-op cache and loop buffers. The superior prediction
+accuracy achieved by modern branch predictors~\cite{tage_sc_l} enable decoded
+instructions to be served, either from the micro-op cache or the loop buffer,
+thereby allowing the power-hungry fetch and decode units to be turned completely
+off for large portions of time.
+
+In this paper, we propose a novel technique that exploits the prediction
+accuracy achieved in the front-end to steer instructions into clusters. This is
+akin to the prediction accuracy being exploited to turn off power-hungry
+structures. Specifically, the control-flow instructions whose outcomes are
+expected to be predicted correctly (both direction and target), as well as all
+the instructions whose results are solely used to compute these outcomes are
+steered to a secondary, power-efficient cluster. Such instructions are called
+{\em inconsequential instructions}. These instructions are ``inconsequential''
+because their results do not have a bearing on the overall results produced by
+the program. The execution of these instructions would have been redundant if
+we had an oracle (perfect) predictor.
+
+\begin{figure}
+\centering{
+\includegraphics[width=0.98\textwidth]{figs/cbca_motivation_plot.pdf}
+\caption{Performance improvement seen when inconsequential instructions are skipped in the back-end}
+\label{fig:cbca_motivation}
+}
+\end{figure}
+
+Figure~\ref{fig:cbca_motivation} shows the performance improvement achieved in the
+SPEC CPU2017 (SPEC2017) suite on an Intel Tigerlake processor with a perfect
+branch predictor unit, which allows inconsequential instructions to be skipped
+in the back-end. We observe an average performance improvement of $8.8\%$
+(maximum of $84\%$). Although it is not shown in the figure, skipping these
+instructions altogether also results in a corresponding reduction in the
+overall power consumed. Since oracle predictors do not exist, achieving such
+high performance gains and high power savings in practice may not be possible,
+but nevertheless, it indicates that considerable opportunities are available to
+improve efficiency along the proposed line. 
+
+In this work, we propose to augment a single cluster architecture with a
+secondary pipe, called {\em I-Pipe}, that is dedicated to the execution of
+``inconsequential'' instructions. This execution serves the purpose of
+verifying predictions made earlier and signals that the results of speculative
+executions so far can be committed. Given that the accuracy of predictions is
+mostly accurate and that speculative executions do not have to wait for results
+produced by inconsequential instructions, the latter's execution on the
+secondary pipe are mostly delay tolerant (not on the critical path of the
+application). This offers several benefits. The design of the secondary cluster
+(or I-Pipe) can be simpler -- it consumes lesser power and occupies lesser
+area. The forwarding of results from the primary cluster to the I-Pipe does not
+affect the performance significantly. Thus, the forwarding logic can be
+simpler. The results produced in the I-Pipe are almost entirely consumed only
+by instructions executing in the I-Pipe (with exceptions for a brief duration
+after a branch misprediction). Therefore, there is very little traffic from the
+I-Pipe to the primary pipe, and even very conservative forwarding mechanisms do
+not significantly hamper the performance of the application.
+% This simplifies the scheduler in the primary pipe because it no longer has to
+% account for data forwarding from I-Pipe to the primary pipe.
+The proposed approach can be thought of as being complementary to the
+now-popular wisdom that it is beneficial to improve the performance of delay
+sensitive instructions like hard to predict control
+instructions~\cite{zilles2000understanding} to improve overall performance. Our
+approach slows down the performance of easy to predict control instructions
+thereby saving area and power. Additionally, the reservation of the primary
+pipe resources for the execution of consequential instructions (which includes
+hard to predict control instructions) improves their performance.  This careful
+organization of execution clusters and consequentiality-based steering of
+instructions helps exploit the benefits of a multi-cluster design while
+reducing the drawbacks associated with inter-cluster forwarding, thereby
+increasing the efficiency of the overall system. 
+
+% TODO is this para needed?
+%The proposed steering policy introduces new challenges. An easy-to-predict
+%control-flow instruction forms the basis of the identifying inconsequential
+%instruction. Therefore, the instructions identified (and classified) as
+%inconsequential becomes consequential immediately after a control-flow
+%instruction is mispredicted. Our experiments show that even conservative data
+%forwarding are sufficient to handle such cases because they are very infrequent.
+
+The realization of an efficient architecture based on the principle of
+consequentiality entails the following. First, the dynamic instruction stream
+should be monitored to efficiently detect inconsequential instructions, and an
+inconsequentiality classifier must be trained accordingly. The classifier is
+then consulted in the front-end to tag instructions as consequential or
+inconsequential so that they are steered into the appropriate clusters. The
+architecture should also be capable of actively responding to changes in
+program phases and updating the classifier accordingly. Next, a simple and
+just-capable-enough I-Pipe to execute inconsequential instructions needs to
+designed. If the design of the I-Pipe is too simple, then it becomes a
+performance bottleneck. On the other hand, a complex and powerful I-Pipe could
+lead to wasted resources. Finally, a simple and just-capable-enough forwarding
+mechanism needs to be designed to handle the delay tolerant inter-cluster
+traffic without adversely impacting performance.
+
+In this paper, we elaborate a design that realizes such an architecture. We
+demonstrate that our proposed scheme achieves an area reduction of $42\%$ in
+the reservation stations, register files, and result buses, as compared to a
+baseline processor that mimics Intel Tigerlake, a corresponding power reduction
+of $18.5\%$ in the SPEC CPU2017 suite ($13.7\%$ in the GAPBS suite), and a
+performance improvement of $5.15\%$ in the SPEC CPU2017 suite ($10.22\%$ in the
+GAPBS suite).
+
+Specifically, the contributions of this paper are: (i) A novel technique to
+organize clusters and steer instructions to them based on their
+consequentiality, (ii) A detailed characterization of inconsequential
+instructions in the SPEC CPU2017 benchmark suite, (iii) Mechanisms to detect
+and tag inconsequential instructions, to detect misclassification of
+instructions as (in)consequential (as a result of branch mispredictions) and to
+respond to such misclassifications to reduce future efficiency loss, (iv) A
+detailed evaluation of the area and power savings, as well as the performance
+improvements of the proposed scheme over the SPEC CPU2017 and the GAPBS
+benchmark suites.
+
+% TODO:
+% Some suggestions:
+% 
+%     "symmetric cluster" -> "symmetric cluster systems" ; "asymmetric cluster"
+%     -> "asymmetric cluster systems"
+
+%     should we even bring up asymmetric clusters?
+
+%     para 2's discussion may cover the following discussion. multi-cluster
+%     systems help reduce the clock period. individual reservation stations,
+%     local result buses, and selection logics are simpler. however,
+%     inter-cluster result buses and register files add to the complexity. the
+%     transfer of results between clusters is time-consuming. in summary,
+%     multi-cluster systems have lower performance, lower area consumption and
+%     similar power consumption as unicluster systems. (we can contrast later on
+%     that our proposal is similar performance, lower area, and lower power).
+
+%     "...to be turned completely off" -> "...to be turned completely off for
+%     large portions of time".
+
+%     Suggested change to lines 83 - 85: Specifically, the control-flow
+%     instructions whose outcomes are predicted correctly (both direction and
+%     target), as well as all the instructions whose results are solely used to
+%     compute these outcomes are steered to a secondary cluster.
+
+%     quotes around "inconsequential" in line 87
+
+%     Lines 94 - 97 : "Since we do not...". let us pitch in terms of efficiency
+%     and not performance. This indicates that considerable opportunities are
+%     available to improve the efficiency along the proposed line.
+
+%     "their execution on the secondary pipe" -> "the latter's execution on the
+%     secondary pipe"
+
+%     "This simplifies the scheduler in the primary pipe because it no longer
+%     has to account for data forwarding from I-Pipe to the primary pipe." let
+%     us remove this line now that we have a I-Pipe to primary bypass.
+
+%     Lines 118-123 suggested changes. the realization of an efficient
+%     architecture based on the principle of consequentiality entails the
+%     following. 1) to efficiently detect the inconsequentiality of
+%     instructions. 2) to actively respond to changes in program phases and
+%     update the inconsequentiality predictors. 3) to design a simple, just
+%     capable enough I-Pipe to execute inconsequential instructions. 4) to
+%     design a simple, just capable enough primary to IPipe forwarding path to
+%     handle the delay tolerant traffic without adversely impacting performance.
+%     4) to design a simple, just capable enough IPipe to primary forwarding
+%     path to handle the meagre amount of traffic in this direction without
+%     adversely impacting performance.
+
