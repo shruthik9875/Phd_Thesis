@@ -79,9 +79,9 @@ the L1 cache level and study the findings.
 %	\vspace{-0.2cm}
 \end{table}
 
-We used the Tejas architectural simulator~\cite{tejas} to evaluate our
-proposal.  We considered the Intel Tiger Lake~\cite{spectre, tigerlake} as our
-base architecture. Table~\ref{tab:study_sim_params_base} gives the details of the
+We used the Tejas architectural simulator~\cite{tejas} for our evaluations. We
+considered the Intel Tiger Lake~\cite{spectre, tigerlake} as our base
+architecture. Table~\ref{tab:study_sim_params_base} gives the details of the
 simulation parameters of the base processor. We implemented stride and stream
 prefetchers into all caches. We integrated the publicly available TAGE-SC-L
 implementation~\cite{tage_sc_l}. We simulated 19 out of the 23 benchmarks of
@@ -243,48 +243,95 @@ case where every load that arrives at the concerned cache is treated as
 critical and is served from the cache if the contents are available.
 
 \subsection{Metric for evaluating the efficacy of criticality models}
-We compare the different criticality models on the basis of the following {\em
-Efficacy Metric} ($EM$). The Efficacy Metric of model $\mathfrak{M}$ is given
-by
+
+When exploring criticality model options to guide a given architectural policy,
+it is important to derive an appropriate efficacy metric on the basis of which
+candidate models can be compared.  Criticality-guided policies typically set
+out to achieve one of two goals: (i) improve performance by accelerating
+critical instructions, or (ii) save costs by decelerating non-critical
+instructions. In the first case, a simple performance metric like the number of
+instructions committed per cycle (IPC) will suffice. However, in the second
+case, a more nuanced metric is needed as we do not want an unacceptable
+performance loss in the pursuit of savings.
+
+We propose that we first define two sub-metrics: {\tt performance\_ratio} ({\tt
+PR}) and {\tt savings\_ratio} ({\tt SR}). For each sub-metric, instead of
+simply comparing the model's numbers against the base case (Always Critical
+({\tt AC})), we include the Always Not Critical ({\tt ANC}) case as well.
+Thus, {\tt PR} for a model $\mathfrak{M}$ and a benchmark $b$ is defined as
+follows:
+
+{%\footnotesize
+
+	\[ {\tt PR}_{\mathfrak{M},b} = \frac{({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} \]
+
+}
+
+where ${\tt IPC}_{\mathfrak{M}, b}$ denotes the performance in terms of
+instructions per cycle observed in benchmark $b$ when model $\mathfrak{M}$ is
+employed.  This gives us an elegant normal form where ${\tt PR}$ always lies in
+the range $[0,1]$, and the metric values of the extreme models equate to $0$
+and $1$: ${\tt PR}_{\tt AC}$ equates to $1$ indicating maximum possible
+performance, and ${\tt PR}_{\tt ANC}$ equates to $0$ indicating the least
+possible performance.
+
+{\tt SR} is also defined in a similar fashion, and is dependent on the policy
+at hand.  For example, let us consider the case of a criticality-guided
+steering policy that steers predicted non-critical instructions to a low power
+consumption cluster.  Here, {\tt SR} is defined as:
+
+{%\footnotesize
+
+	\[ {\tt SR}_{\mathfrak{M},b} = \frac{({\tt power}_{\mathfrak{M},b} - {\tt power}_{{\tt AC}, b})}{({\tt power}_{{\tt ANC}, b} - {\tt power}_{{\tt AC}, b} )} \]
+
+}
+
+Here again, the extreme models equate to $0$ and $1$, but their equations are
+interchanged: ${\tt SR}_{\tt ANC}$ equates to $1$ indicating the maximum
+possible power saving, and ${\tt SR}_{\tt AC}$ equates to $0$ indicating the
+least possible power saving.
+
+For the Cache Hit Conversion experiment, SR is defined as:
+
+{%\footnotesize
+
+	\[ {\tt SR}_{\mathfrak{M},b} = \frac{({\tt \#hit\_conversions}_{\mathfrak{M},b} - {\tt \#hit\_conversions}_{{\tt AC}, b})}{({\tt \#hit\_conversions}_{{\tt ANC}, b} - {\tt \#hit\_conversions}_{{\tt AC}, b} )} = \frac{{\tt \#hit\_conversions}_{\mathfrak{M},b}}{{\tt \#hits}_{{\tt ANC},b}} \]
+
+}
+
+where ${\tt \#hit\_conversions}_{\mathfrak{M}, b}$ denotes the number of L1
+load hits converted in benchmark $b$ when model $\mathfrak{M}$ is employed, and
+${\tt hits}_{\mathfrak{M}, b}$ denotes the corresponding number of L1 load
+hits.
+
+We now define the Efficacy Metric {\tt EM} of model $\mathfrak{M}$ as the
+weighted product of the two sub-metrics:
+{%\footnotesize
+
+	\[ {\tt EM}_{\mathfrak{M},b} = ({\tt PR}_{\mathfrak{M},b})^{\alpha} \times ({\tt SR}_{\mathfrak{M}, b})^{\beta} \]
+
+}
+
+The processor architect may appropriately set $\alpha$ and $\beta$ to favor
+performance or savings as per her design goals. Since the range for both ${\tt
+PR}$ and ${\tt SR}$ values is $[0,1]$, ${\tt EM}$ also has the same range. A
+model that displays a high value of ${\tt EM}$ is a desirable one, as this
+would necessitate high savings with low performance loss.
+
+We choose $\alpha=1$ and $\beta=1$ in our studies. A good criticality model in
+the Cache Hit Conversion experiment will display a large value of the Efficacy
+Metric -- large number of hit conversions (high {\tt SR}) and low loss in
+performance (high {\tt PR}). It can be seen that both extreme models achieve an
+Efficacy Metric value of $0$, thus making them poor candidates for this
+experiment. 
+
+The Efficacy Metric over a suite of benchmarks $\mathbb{B}$ (SPEC CPU2017
+benchmark suite in this work) is simply the arithmetic mean of the individual
+metric values:
 
 {%\footnotesize
 
 %	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} (\frac{{\tt \#hits\_converted}_{\mathfrak{M},b}}{{\tt \#hits}_b} \times \frac{(min(max(0, ({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})),1))}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} ) }{|\mathbb{B}|} \]
-	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} EM_{\mathfrak{M},b} }{|\mathbb{B}|} \]
+	\[ {\tt EM}_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} EM_{\mathfrak{M},b} }{|\mathbb{B}|} \]
 
 }
-
-{%\footnotesize
-
-%	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} (\frac{{\tt \#hits\_converted}_{\mathfrak{M},b}}{{\tt \#hits}_b} \times \frac{(min(max(0, ({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})),1))}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} ) }{|\mathbb{B}|} \]
-	\[ EM_{\mathfrak{M},b} = {\tt conversion\_ratio}_{\mathfrak{M},b} \times {\tt performance\_ratio}_{\mathfrak{M},b} \]
-
-}
-
-{%\footnotesize
-
-	\[ {\tt conversion\_ratio}_{\mathfrak{M},b} = \frac{{\tt \#hit\_conversions}_{\mathfrak{M},b}}{{\tt \#hits}_b} \]
-
-}
-
-{%\footnotesize
-
-	\[ {\tt performance\_ratio}_{\mathfrak{M},b} = \frac{({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} \]
-
-}
-
-
-where $\mathbb{B}$ is the set of SPEC CPU2017 benchmarks, ${\tt
-\#hit\_conversions}_{\mathfrak{M}, b}$ denotes the number of L1 hits converted in
-benchmark $b$ when model $\mathfrak{M}$ is employed, ${\tt IPC}_{\mathfrak{M},
-b}$ denotes the corresponding performance in terms of instructions per cycle,
-and ${\tt \#hits}_b$ denotes the number of load hits at the concerned cache in
-benchmark $b$ (in the base case -- {\tt AC} model).
-
-The value of $EM$ ranges from $0$ to $1$, with a higher value indicating a
-better criticality model. A perfect criticality model will have $EM=1$ : all L1
-hits are converted to L2 accesses ($conversion\_ratio=1$), and the
-corresponding loss in performance is zero ($performance\_ratio=1$).  $EM_{\tt
-ANC}$ comes out to be $0$ because the $performance\_ratio$ evaluates to $0$,
-while $EM_{\tt AC}$ comes out to be $0$ as well because the $conversion\_ratio$
-evaluates to $0$.

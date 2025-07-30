@@ -280,7 +280,7 @@ available. Thus, tautness tells us how critical an instruction is.
 
 {\em Discussion on implementation}: Though the Fields model is one of high
 fidelity, implementing it economically is challenging. Fields et
-al.~\cite{fields} propose a token-passing approach to identifying critical
+al.~\cite{fields} propose a token-passing approach to identify critical
 instructions. We maintain a buffer that stores the graph corresponding to the
 last $k$ instructions committed, where $k$ is the size of the reorder buffer.
 A larger buffer is not needed because the edge $E_iE_j$ can fall on the
