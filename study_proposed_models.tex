@@ -2,7 +2,7 @@
 \label{sec:study_proposed_models}
 
 The slack-based Fields Model displays the highest $EM$ value in the Cache
-Bypass Experiment, far above the other models. This is because a slack-based
+Hit Conversion experiment, far above the other models. This is because a slack-based
 model better captures the execution in an out-of-order processor, including
 various intricacies that determine the throughput. We note that the Fields
 Model is one point in a fairly large design space of slack-based models. The
@@ -22,7 +22,7 @@ Its estimate of the criticality of an instruction depends on the latter's
 dynamic execution. This execution is governed by various architectural
 policies, which in turn are guided by criticality estimates. This closed
 feedback loop can lead to an unstable system that oscillates between states.
-To elaborate using an example, let us consider the Cache Bypass Experiment.
+To elaborate using an example, let us consider the Cache Hit Conversion experiment.
 Suppose we predict that a load $i$, with program counter $PC_i$, is not
 critical, and so we convert its L1 hit to an L2 access.  Now, since the Fields
 Model is highly sensitive to such a change (the outgoing EE and EC edges
@@ -133,7 +133,7 @@ susceptiblity to CPMP.
 
 \begin{figure}
 	\centering
-	\includegraphics[width=0.85\textwidth]{figs/study_synthesized_model.pdf}
+	\includegraphics[width=0.95\textwidth]{figs/study_synthesized_model.pdf}
 	\caption{Illustration of a synthesized slack-based model: $<${\tt F2}$=1$, {\tt F3}$=$as measured, {\tt F4}$=0$, {\tt F5}$=$RP, {\tt F6}$=$no$>$ \label{fig:study_synthesized_model}}
 \end{figure}
 

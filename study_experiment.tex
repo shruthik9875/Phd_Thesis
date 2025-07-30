@@ -1,8 +1,8 @@
-\section{Criticality-aware Cache Bypass Experiment}
+\section{Criticality-aware Cache Hit Conversion experiment}
 \label{sec:study_experiment}
 
 We compare the efficacy of the different instruction criticality models using a
-criticality aware Cache Bypass Experiment. This experiment is inspired by the
+criticality aware Cache Hit Conversion experiment. This experiment is inspired by the
 ``oracle studies'' put forth by Nori et al.~\cite{catch}. In this experiment,
 cache hits corresponding to load instructions deemed non-critical are treated
 as cache misses, and are served from the next cache level. We call these {\em
@@ -16,7 +16,7 @@ a large number of hit conversions, with a low reduction in overall performance.
 \label{sec:study_cache_functionality}
 
 \begin{algorithm}
-\caption{Cache operation when a load request $l$ is received in the criticality aware Cache Bypass Experiment
+\caption{Cache operation when a load request $l$ is received in the criticality aware Cache Hit Conversion experiment
 	\label{alg:cache_functionality}}
 \footnotesize
 \begin{algorithmic}[1]
@@ -101,7 +101,7 @@ criticality models may be contrasted with.
 \begin{figure}[h]
 	\centering
 	\includegraphics[width=\textwidth]{"./figs/study_base_vs_anc.pdf"}
-	\caption{Studying the Always Not-Critical model with the Cache Bypass Experiment \label{fig:study_anc}}
+	\caption{Studying the Always Not-Critical model with the Cache Hit Conversion experiment \label{fig:study_anc}}
 \end{figure}
 
 The basic expectation is that workloads with more loads that hit at the L1 will
@@ -136,7 +136,7 @@ as significant.
 \begin{figure}[h]
 	\centering
 	\includegraphics[width=0.8\textwidth]{"./figs/study_apportioning_effect_patterns.pdf"}
-	\caption{Effect of the Cache Bypass Experiment on different relationship patterns between loads that hit at the L1 cache \label{fig:study_apportioning_effect_patterns}}
+	\caption{Effect of the Cache Hit Conversion experiment on different relationship patterns between loads that hit at the L1 cache \label{fig:study_apportioning_effect_patterns}}
 \end{figure}
 
 \begin{table}[h]
@@ -214,8 +214,8 @@ Section~\ref{sec:study_counter_threshold_study}.
 
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=0.7\textwidth]{"./figs/study_delay_half_miss.pdf"}
-	\caption{Example illustrating the masking of the delay induced by the Cache Bypass Experiment because of a half-miss experienced by a dependent load \label{fig:study_delay_half_miss}}
+	\includegraphics[width=0.9\textwidth]{"./figs/study_delay_half_miss.pdf"}
+	\caption{Example illustrating the masking of the delay induced by the Cache Hit Conversion experiment because of a half-miss experienced by a dependent load \label{fig:study_delay_half_miss}}
 \end{figure}
 
 There is another reason why delaying an instruction can result in negligible

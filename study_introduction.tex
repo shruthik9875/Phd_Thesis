@@ -13,23 +13,24 @@ models}. We survey criticality models and provide a classification of the
 various approaches put forth, in Section~\ref{sec:study_survey_popular_models}.
 
 We experimentally compare the various popular instruction criticality models by
-employing them to guide a Cache Bypass policy.  Through this, we bring out the
-relative efficacies of the different models (with respect to this Cache Bypass
-application), as well as demonstrate how criticality models can be
+employing them in a Cache Hit Conversion experiment. Through this, we bring out
+the relative efficacies of the different models (with respect to this Cache Hit
+Conversion application), as well as demonstrate how criticality models can be
 experimentally validated and compared. The experiment and the evaluation setup
-are presented in Section~\ref{sec:study_experiment}, and the comparative studies are
-presented in Section~\ref{sec:study_study_popular}. Through this, we present a
-methodology that processor architects may employ to find the model best suited
-to guide the given architectural policy.
+are presented in Section~\ref{sec:study_experiment}, and the comparative
+studies are presented in Section~\ref{sec:study_study_popular}. Through this,
+we present a methodology that processor architects may employ to find the model
+best suited to guide the given architectural policy.
 
 We observe that one class of criticality models, which are based on the concept
 of {\em slack}, far outperform the other models. We delve deeper into this
 class, and present a structured, facet-based methodology to explore the design
 space of slack-based models, as well as to synthesize such models, in
-Section~\ref{sec:study_proposed_models}. We evaluate the various slack-based models
-synthesized using our facet-oriented approach, on the basis of the same Cache
-Bypass Experiment, in Section~\ref{sec:study_study_proposed}. Through this, we
-present a methodology that a processor architect may employ to find out which
-facets are more important than others, and to choose the best alternative under
-each facet while adhering to design constraints such as implementation cost.
+Section~\ref{sec:study_proposed_models}. We evaluate the various slack-based
+models synthesized using our facet-oriented approach, on the basis of the same
+Cache Hit Conversion experiment, in Section~\ref{sec:study_study_proposed}.
+Through this, we present a methodology that a processor architect may employ to
+find out which facets are more important than others, and to choose the best
+alternative under each facet while adhering to design constraints such as
+implementation cost.
 

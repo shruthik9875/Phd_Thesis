@@ -4,18 +4,18 @@
 \begin{figure}
 	\centering
 	\includegraphics[width=0.6\textwidth]{figs/study_plot_prior_models.pdf}
-	\caption{Efficacy of the popular criticality models in the Cache Bypass Experiment \label{fig:study_plot_prior_models}}
+	\caption{Efficacy of the popular criticality models in the Cache Hit Conversion experiment \label{fig:study_plot_prior_models}}
 \end{figure}
 
-We study the efficacy of the popular criticality models in the Cache Bypass
-Experiment.  It is important to note that these findings are for the Cache
-Bypass Experiment, and the conclusions may differ to some extent when a
-different architectural policy is studied.
+We study the efficacy of the popular criticality models in the Cache Hit
+Conversion experiment.  It is important to note that these findings are for the
+Cache Hit Conversion experiment, and the conclusions may differ to some extent
+when a different architectural policy is studied.
 
 We find that the slack-based approach taken by the Fields Model displays the
 highest efficacy metric ($0.47$), significantly higher than the other models.
 We can thus infer that the Fields Model best captures the criticality of
-instructions in the Cache Bypass Experiment.  The second best model is {\tt
+instructions in the Cache Hit Conversion experiment.  The second best model is {\tt
 QOLDDEP} ($0.29$). These two models strike a reasonable balance between
 performance loss and hit conversion, finding a good number of non-critical hits
 to convert. The Fields model achieves similar performance as {\tt QOLDDEP}, but
@@ -36,7 +36,7 @@ execution latency of arithmetic instructions.
 \begin{figure}
 	\centering
 	\includegraphics[width=0.99\textwidth]{figs/study_plot_fields.pdf}
-	\caption{Efficacy of the Fields Model in the Cache Bypass Experiment \label{fig:study_plot_fields}}
+	\caption{Efficacy of the Fields Model in the Cache Hit Conversion experiment \label{fig:study_plot_fields}}
 \end{figure}
 
 Figure~\ref{fig:study_plot_fields} studies the Fields Model in greater detail. We see
@@ -57,13 +57,13 @@ led to high performance losses.
 
 \begin{figure}
 	\centering
-	\includegraphics[width=0.7\textwidth]{figs/study_plot_threshold_counter_studies.pdf}
+	\includegraphics[width=0.8\textwidth]{figs/study_plot_threshold_counter_studies.pdf}
 	\caption{Studying the effect of different counter models and threshold choices on the Fields criticality model \label{fig:study_plot_threshold_counter_studies}}
 \end{figure}
 
 Figure~\ref{fig:study_plot_threshold_counter_studies} shows our observations when
 the counter model and the criticality threshold was varied while employing
-the Fields Model in the Cache Bypass experiment. We see that the performance
+the Fields Model in the Cache Hit Conversion experiment. We see that the performance
 ratio is usually higher with the {\tt 6HYS\_CTR}, which is because this counter
 is biased towards marking instructions as critical, as discussed in Section~\ref{sec:study_predictor_models}.
 Consequently, the conversion ratio is higher with {\tt 2SAT\_CTR}.

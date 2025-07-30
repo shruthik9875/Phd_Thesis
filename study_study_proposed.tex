@@ -11,7 +11,7 @@ $<${\tt F2}$=1$, {\tt F3}$=6>$,
 $<${\tt F2}$=1$, {\tt F3}$=$as measured, {\tt F4}$=$as measured$>$,
 $<${\tt F2}$=$FU latency, {\tt F3}$=1>$, and
 $<${\tt F2}$=$FU latency, {\tt F3}$=6$, {\tt F4}$=$as measured$>$.
-We once again compare with respect to the Cache Bypass Experiment.
+We once again compare with respect to the Cache Hit Conversion experiment.
 We consider the {\tt 6HYS\_CTR} counter model and the {\tt GS=0} criticality
 threshold, which gave the best results with the Fields Model.
 
@@ -20,7 +20,7 @@ threshold, which gave the best results with the Fields Model.
 \begin{figure}
 	\centering
 	\includegraphics[width=0.99\textwidth]{figs/study_plot_proposed.pdf}
-	\caption{Performance of a synthesized graph model in the Cache Bypass experiment \label{fig:study_plot_proposed}}
+	\caption{Performance of a synthesized graph model in the Cache Hit Conversion experiment \label{fig:study_plot_proposed}}
 \end{figure}
 
 We have earlier noted that the Fields Model displays an $EM$ of $0.47$. When
@@ -105,8 +105,8 @@ and $SM$ values of the different synthesized models. We observe that high $EM$
 values are mostly seen when the $SM$ value is low, motivating designers to seek
 low susceptibility models.
 
-It bears reiterating that these observations are for the Cache Bypass
-Experiment.  The relative importance of facets may change when a different
+It bears reiterating that these observations are for the Cache Hit Conversion
+experiment.  The relative importance of facets may change when a different
 architectural policy is considered. However, the methodology for exploring the
 space of slack-based models, for synthesizing models, and for analyzing their
 relative merits and demerits, remain the same.

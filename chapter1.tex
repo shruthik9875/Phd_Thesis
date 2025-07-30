@@ -66,18 +66,18 @@ noise as it is trained only for critical load instructions.
 Studies show that a large number of the dynamic instructions in modern
 workloads are not very ``{\em critical}'', that is, they are not very important
 when it comes to determining the overall
-performance~\cite{fields2002slack,catch}.  This has motivated researchers
-to propose methods to improve a processor's efficiency by defining policies and
+performance~\cite{fields2002slack,catch}.  This has motivated researchers to
+propose methods to improve a processor's efficiency by defining policies and
 optimizations that are guided by the notion of instruction criticality.  We
 survey such proposals in Chapter~\ref{sec:study}. We also survey different
 instruction criticality models and present a novel classification of these.  We
 compare the various studied models on the basis of their effectiveness in
-guiding a cache bypass policy, and through this demonstrate how such comparison
-experiments may be constructed for other processor policies or optimizations.
-We study our findings and use our learning to devise a structured methodology
-to synthesize candidate criticality models of the class found to be most
-effective. This will help a researcher navigate the vast design space of this
-class of criticality models.
+guiding a ``Cache Hit Conversion'' experiment, and through this demonstrate how
+such comparison experiments may be constructed for other processor policies or
+optimizations.  We study our findings and use our learning to devise a
+structured methodology to synthesize candidate criticality models of the class
+found to be most effective. This will help a researcher navigate the vast
+design space of this class of criticality models.
 
 In Chapter~\ref{sec:cash}, we employ instruction criticality in the design of a
 novel hybrid L1 cache. Spin Torque Transfer Random Access Memory (STTRAM) is a
@@ -90,14 +90,10 @@ made of the conventional Static RAM (SRAM). We present our design of a hybrid
 L1 cache, that contains an SRAM partition and an STTRAM partition, with the
 overall capacity being higher than that of the baseline SRAM-based L1 cache,
 while keeping the overall area of the two partitions and the cache control
-logic lesser than the area of the baseline L1 cache.  When a line is brought
-from the lower levels of the memory hierarchy, the criticality information is
-used to decide which partition the line must be placed in. If the line is
-mostly accessed by critical loads, the line is placed in the SRAM partition,
-while if it is mostly accessed by non-critical loads, the line is placed in the
-STTRAM partition. We enrich our placement policy by also considering the write
-intensity and the deadness of cache lines.  Our design achieves a $6.1\%$
-increase in performance.
+logic lesser than the area of the baseline L1 cache. We employ instruction
+criticality to guide the policies governing this hybrid cache, which enables
+us to reap the benefits of the STTRAM array, while masking its deficiencies.
+Our design achieves a $6.1\%$ increase in performance.
 
 In Chapter~\ref{sec:cbca}, we propose the idea of instruction consequentiality.
 Inconsequential instructions are non-critical instructions with the property
@@ -112,14 +108,6 @@ consequentiality to design an efficient multi-clustered processor architecture.
 Traditionally, multi-clustered architectures suffer from low performance due to
 time-consuming inter-cluster result forwarding.  We show that the performance
 impact due to this unavoidable delay can be almost completely removed by basing
-our clustering on consequentiality, with inconsequential instructions sent for
-execution to a separate cluster called the I-Pipe.  Inconsequential
-instructions, as noted, are not critical to performance.  So delays in the
-forwarding of results from the primary pipe to the I-Pipe have no impact on
-performance. On the other hand, by definition, a consequential instruction
-cannot require the result of an inconsequential instruction.  Thus,
-consequential instructions are not affected by the inter-cluster delays, and so
-the impact of clustering on the overall processor performance (as compared to a
-single-clustered baseline processor) is negligible.  Our design occupies less
+our clustering on consequentiality.  Our design occupies less
 area ($42\%$ reduction in the execution clusters) and consumes less power
 ($18.5\%$) than a single-cluster architecture that is similarly provisioned.
