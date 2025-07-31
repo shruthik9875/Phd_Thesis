@@ -291,7 +291,12 @@ interchanged: ${\tt SR}_{\tt ANC}$ equates to $1$ indicating the maximum
 possible power saving, and ${\tt SR}_{\tt AC}$ equates to $0$ indicating the
 least possible power saving.
 
-For the Cache Hit Conversion experiment, SR is defined as:
+{\tt SR} can take on interesting definitions based on the policy being
+considered.  For example, in the case of criticality-guided cacheline
+prefetching that skips the prefetching of lines predominantly accessed by
+non-critical loads, {\tt SR} could be defined based on the number of
+prefetches. Similarly, for the Cache Hit Conversion experiment, SR is defined
+as:
 
 {%\footnotesize
 
