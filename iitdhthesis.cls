@@ -705,7 +705,7 @@
   \cleardoublepage
   \thispagestyle{empty}
   \begin{center}
-    {\Large INDIAN INSTITUTE OF TECHNOLOGY BOMBAY, INDIA}\\
+    {\Large INDIAN INSTITUTE OF TECHNOLOGY DHARWAD, INDIA}\\
     \vspace{.3in}
     {\Large \bf CERTIFICATE OF COURSE WORK}\\
     \vspace{.5in}
