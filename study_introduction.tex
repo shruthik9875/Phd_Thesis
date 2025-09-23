@@ -10,17 +10,29 @@ precisely defining the criticality of an instruction, and efficiently computing
 it at runtime to guide policies and optimizations is more challenging. The
 literature contains many definitions of criticality, or {\em criticality
 models}. We survey criticality models and provide a classification of the
-various approaches put forth, in Section~\ref{sec:study_survey_popular_models}.
+various approaches put forth, in Section~\ref{sec:study_survey_popular_models}. We
+subjectively discuss the cost incurred by each model to compute the criticality
+of instructions (cost in terms of area and power, as well as performance loss
+induced).
 
-We experimentally compare the various popular instruction criticality models by
-employing them in a Cache Hit Conversion experiment. Through this, we bring out
-the relative efficacies of the different models (with respect to this Cache Hit
-Conversion application), as well as demonstrate how criticality models can be
-experimentally validated and compared. The experiment and the evaluation setup
-are presented in Section~\ref{sec:study_experiment}, and the comparative
-studies are presented in Section~\ref{sec:study_study_popular}. Through this,
-we present a methodology that processor architects may employ to find the model
-best suited to guide the given architectural policy.
+We also experimentally compare the efficacy of various popular instruction
+criticality models by employing them in a Cache Hit Conversion
+experiment~\cite{catch}. We choose this experiment because it is an intuitive
+and elegant way to demonstrate the effectiveness of a criticality model when
+used to guide a memory-oriented processor policy, and efforts to increase the
+efficiency of memory accesses form a large portion of research in the area of
+Computer Architecture. The experiment and the evaluation setup are presented in
+Section~\ref{sec:study_experiment}, and the comparative studies are presented in
+Section~\ref{sec:study_study_popular}. Besides the choice of the criticality model,
+we bring out the importance of nuanced considerations like the design of
+predictor tables, counter thresholds
+(Section~\ref{sec:study_counter_threshold_study}), {\em slack} of an instruction
+(Section~\ref{sec:study_fields}), apportioning of slack among instructions
+(Section~\ref{sec:study_anc}), and the interesting phenomenon of variation of
+criticality due to the very policies guided by criticality
+(Section~\ref{sec:study_proposed_models}). Through all this, we help processor
+architects navigate the vast design space of instruction criticality
+determination and application.
 
 We observe that one class of criticality models, which are based on the concept
 of {\em slack}, far outperform the other models. We delve deeper into this

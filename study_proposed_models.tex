@@ -33,7 +33,7 @@ However, when analyzing this instance in the Post-Commit Buffer, it may happen
 to have a large amount of slack as it was treated as critical and therefore
 executed quickly. Thus, the predictions oscillate frequently, and this could
 lead to unstable behavior and lower performance.  This problem has also been
-discussed by other researchers in the area~\cite{catch,tune_2001}.
+discussed by other researchers~\cite{catch,tune_2001}.
 
 Different models capture the different static and dynamic aspects of executing
 the given program on the given processor hardware, to different degrees. For
@@ -55,13 +55,12 @@ Formally, the {\em Susceptibility Metric} (SM) is defined as follows:
 
 {
 
-	\[ SM = \frac{\sum_{PC \in \mathbb{PC}}(\;\frac{\sigma(GS_{PC})}{\mu(GS_{PC})}\times \#dyn\_instructions_{PC}\;)}{\sum_{PC \in \mathbb{PC}}(\;\#dyn\_instructions_{PC}\;)} \]
+	\[ SM = \frac{\sum_{PC \in \mathbb{PC}}(\;variance(GS_{PC})\times (\#dyn\_instructions_{PC}-1)\;)}{\sum_{PC \in \mathbb{PC}}(\;\#dyn\_instructions_{PC}-|\mathbb{PC}|\;)} \]
 
 }
 
 where $\mathbb{PC}$ is the set of program counters of all the instructions that
-were executed, $\sigma$ refers to the standard deviation statistic, $\mu$
-refers to the mean statistic, $GS_{PC}$ refers to the list of global slack
+were executed, and $GS_{PC}$ refers to the list of global slack
 values of all the dynamic instructions whose program counter $=PC$.
 
 It bears noting that CPMP is not a purely hardware artefact. The application
@@ -85,12 +84,12 @@ to implement, and does not largely increase the susceptibility to CPMP.
 {\em Facet 2}: for instructions other than loads, we consider two node weight
 options: (i) $1$ or (ii) the actual functional unit (FU) latency. Both options
 are economical, with the second being slightly more expensive. Similarly, the
-second option may lead to an increase in the susceptiblity to CPMP.
+second option may lead to a small increase in the susceptiblity to CPMP.
 %We denote the first option as {\tt FU1} and the second as {\tt FUa} (`a' -- actual).
 
 {\em Facet 3}: for load instructions, we consider three node weight options:
 (i) $1$, %(we denote this option as {\tt Ld1},
-(ii) $6$ (load latency when there is an L1 cache hit), %(denoted as {\tt Ld6}),
+(ii) $6$ (L1 access time), %(denoted as {\tt Ld6}),
 (iii) load execution time as measured during runtime. %(denoted as {\tt Ldm} (`m' -- measured)).
 The first two options are economical, while the third is more expensive.
 Likewise, the first two options do not largely increase the susceptiblity to
@@ -101,7 +100,7 @@ may also be factored into the node weight. We consider two options: (i) $0$
 (wait time not considered), %({\tt W0}),
 or (ii) wait time as measured during runtime. %({\tt Wm}).
 The second option is more expensive, and may also result in large increase in
-the susceptiblity to CPMP.
+CPMP susceptiblity.
 
 {\em Facet 5}: for control instructions, we consider three options: (i) a
 perfect branch and target predictor ({\tt PP}), which entails no changes to the
@@ -133,13 +132,13 @@ susceptiblity to CPMP.
 
 \begin{figure}
 	\centering
-	\includegraphics[width=0.95\textwidth]{figs/study_synthesized_model.pdf}
+	\includegraphics[width=1.0\textwidth]{figs/study_synthesized_model.pdf}
 	\caption{Illustration of a synthesized slack-based model: $<${\tt F2}$=1$, {\tt F3}$=$as measured, {\tt F4}$=0$, {\tt F5}$=$RP, {\tt F6}$=$no$>$ \label{fig:study_synthesized_model}}
 \end{figure}
 
 %\begin{table}
 %	\begin{center}
-%		\caption{Graph-based models studied in this work \label{tab:study_proposed_models}}
+%		\caption{Graph-based models studied in this work \label{tab:proposed_models}}
 %		\footnotesize
 %		\begin{tabular}{|l|c|c|c|c|c||l|c|c|c|c|c||l|c|c|c|c|c|}
 %			\hline

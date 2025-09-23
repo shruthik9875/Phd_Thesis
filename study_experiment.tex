@@ -17,8 +17,8 @@ a large number of hit conversions, with a low reduction in overall performance.
 
 \begin{algorithm}
 \caption{Cache operation when a load request $l$ is received in the criticality aware Cache Hit Conversion experiment
-	\label{alg:cache_functionality}}
-\footnotesize
+	\label{alg:study_cache_functionality}}
+%\footnotesize
 \begin{algorithmic}[1]
 
 %	\State {\tt \#loads}++
@@ -46,7 +46,7 @@ a large number of hit conversions, with a low reduction in overall performance.
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:cache_functionality} describes the functioning of the cache
+Algorithm~\ref{alg:study_cache_functionality} describes the functioning of the cache
 when a load request is received. {\tt \#hits} denotes the number of load
 requests that hit at the cache, and {\tt \#hit\_conversions} denotes the number
 of load hits that were converted to misses. We conduct this experiment at
@@ -56,51 +56,66 @@ the L1 cache level and study the findings.
 \label{sec:study_experimental_setup}
 
 \begin{table}[h]
+	\begin{center}
+%	\footnotesize
 	\caption{Simulation parameters of the base system \label{tab:study_sim_params_base}}
-%	\vspace{-0.4cm}
-	\scriptsize
-	\begin{tabular}{|l|l||l|l||l|l|}
+	\begin{tabular}{|l|l|}
 		\hline
-		\textbf{Parameter} & \textbf{Value} & \textbf{Parameter} & \textbf{Value} & \textbf{Parameter} & \textbf{Value} \\
+		\textbf{Parameter} & \textbf{Value} \\
 		\hline
 %  \multicolumn{4}{|c||}{Pipeline} & \multicolumn{2}{|c|}{Memory}\\
 %  \hline
-		Micro-op Cache & \makecell{384 ways, 6 uops/way} & Branch predictor & TAGE-SC-L & L1-i cache & 32KB, 8-way, 4c lat \\
-		\hline
-		Rename Width & 6 & Register Files & 280 int, 224 vec & L1-d cache & 48KB, 12-way, 6c hit \\
-		\hline
-		RS & 160-entry & Issue width & 10 & L2 cache & 1280KB, 20-way, 15c hit \\
-		\hline
-		ROB & 352-entry & Commit width & 6 & L3 cache & 3MB/core, 12-way, 46c hit \\
-		\hline
-		LSU & \makecell{128 load, 72 store entries \\ 2 loads, 2 stores per cycle} & & & Main mem & 87c lat \\
+		Micro-op Cache & 384 ways, 6 uops/way \\
+		Branch predictor & TAGE-SC-L \\
+		Rename Width & 6 \\
+		Register Files & 280 int, 224 vec \\
+		RS & 160-entry \\
+		Issue width & 10 \\
+		ROB & 352-entry \\
+		Commit width & 6 \\
+		LSU & \makecell{128 load, 72 store entries \\ 2 loads, 2 stores per cycle} \\
+		L1-i cache & 32KB, 8-way, 4c lat \\
+		L1-d cache & 48KB, 12-way, 6c hit \\
+		L2 cache & 1280KB, 20-way, 15c hit \\
+		L3 cache & 3MB/core, 12-way, 46c hit \\
+		Main mem & 87c lat \\
 		\hline
 	\end{tabular}
 %	\vspace{-0.2cm}
+	\end{center}
 \end{table}
 
-We used the Tejas architectural simulator~\cite{tejas} for our evaluations. We
+We used the Tejas architectural simulator~\cite{tejas}, which is a fast,
+cycle-level simulator that has been validated against popular commercial hardware. We
 considered the Intel Tiger Lake~\cite{spectre, tigerlake} as our base
 architecture. Table~\ref{tab:study_sim_params_base} gives the details of the
 simulation parameters of the base processor. We implemented stride and stream
 prefetchers into all caches. We integrated the publicly available TAGE-SC-L
 implementation~\cite{tage_sc_l}. We simulated 19 out of the 23 benchmarks of
 the SPEC2017 benchmark suite~\cite{spec2017} ($ref$ input). We determined the
-representative portion of each benchmark of both the suites using
+representative portion of each benchmark using
 SimPoint~\cite{sherwood2002automatically} and simulated 10 million instructions
 from it.
 
 \subsection{Always Not-Critical model}
 \label{sec:study_anc}
 We begin our studies with studying the simplistic Always Not-Critical ({\tt
-ANC}) model that deems every load as not critical. Thus, every load access that
-hits in the L1 cache is converted to an access to the lower level cache.
-Studying this model helps us establish a reference point against which other
-criticality models may be contrasted with.
+ANC}) model that deems every load as not critical. Every load access that hits
+in the L1 cache is converted to an L2 cache access. This model helps us
+establish a reference point against which other criticality models may be
+contrasted against.
 
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=\textwidth]{"./figs/study_base_vs_anc.pdf"}
+	\begin{minipage}{0.7\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{"./figs/study_base_vs_anc_perf.pdf"}
+	\end{minipage}% \\
+
+	\begin{minipage}{0.7\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{"./figs/study_base_vs_anc_hits.pdf"}
+	\end{minipage}%
 	\caption{Studying the Always Not-Critical model with the Cache Hit Conversion experiment \label{fig:study_anc}}
 \end{figure}
 
@@ -135,30 +150,35 @@ as significant.
 
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=0.8\textwidth]{"./figs/study_apportioning_effect_patterns.pdf"}
+	\includegraphics[width=0.99\textwidth]{"./figs/study_apportioning_effect_patterns.pdf"}
 	\caption{Effect of the Cache Hit Conversion experiment on different relationship patterns between loads that hit at the L1 cache \label{fig:study_apportioning_effect_patterns}}
 \end{figure}
 
 \begin{table}[h]
+%	\footnotesize
 	\centering
 	\caption{Occurrences of different serialization patterns (see Figure~\ref{fig:study_apportioning_effect_patterns} for notation) in the SPEC CPU2017 benchmarks \label{tab:study_apportioning_effect_patterns}}
-	\scriptsize
-	\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+	\begin{tabular}{|l|c|c|c|c|c|}
 		\hline
-		                 & {\tt blender} & {\tt cactuBSSN} & {\tt cam4}    & {\tt exchange2} & {\tt fotonik3d} & {\tt gcc}       & {\tt imagick}   & {\tt lbm} \\
+		                 & {\tt blender} & {\tt cactuBSSN} & {\tt cam4}      & {\tt exchange2} & {\tt fotonik3d} \\
 		\hline
-		low slack loads  & S, SC         & -               & -             & -               & -               & S, SC           & -               & -         \\
-		high slack loads & -             & -               & -             & -               & -               & S               & -               & -         \\
+		low slack loads  & S, SC         & -               & -               & -               & - \\
+		high slack loads & -             & -               & -               & -               & - \\
 		\hline
-		                 & {\tt leela}   & {\tt mcf}       & {\tt nab}     & {\tt namd}      & {\tt omnetpp}   & {\tt perlbench} & {\tt povray}    & {\tt wrf} \\
+				 & {\tt gcc}     & {\tt imagick}   & {\tt lbm}       & {\tt leela}     & {\tt mcf} \\
 		\hline
-		low slack loads  & S, SC         & S, SC           & S             & S               & S, SC           & S, SC           & -               & -         \\
-		high slack loads & S             & S               & -             & -               & -               & S               & -               & -         \\
+		low slack loads  & S, SC         & -               & -               & S, SC           & S, SC \\
+		high slack loads & S             & -               & -               & S               & S     \\
 		\hline
-				 & {\tt x264}    & {\tt xalancbmk} & {\tt xz}      &                 &                 &                 &                 &           \\
+		                 & {\tt nab}     & {\tt namd}      & {\tt omnetpp}   & {\tt perlbench} & {\tt povray} \\
 		\hline
-		low slack loads  & -             & -               & S, SC         &                 &                 &                 &                 &           \\
-		high slack loads & -             & -               & -             &                 &                 &                 &                 &           \\
+		low slack loads  & S             & S               & S, SC           & S, SC           & - \\
+		high slack loads & -             & -               & -               & S               & - \\
+		\hline
+		                 & {\tt wrf}     & {\tt x264}      & {\tt xalancbmk} & {\tt xz}        & \\
+		\hline
+		low slack loads  & -             & -               & -               & S, SC           & \\
+		high slack loads & -             & -               & -               & -               & \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -173,17 +193,17 @@ accesses increases the runtime by just $9$ cycles as the instructions are on
 different parallel paths, and so the delays incurred by them are not additive.
 In contrast, in pattern (b), the delays are additive and so the increase in
 runtime is $27$ cycles. Similary, in pattern (c), the delays are additive
-resulting in a $18$ cycle increase. This pattern is interesting as the
-relationship between the load instructions is not simple data dependence (as in
-(b)), but involves a control instruction as well. The result of the first load
-is used to decide a branch or jump target (or the result of a predicated
-instruction), and the second load follows this instruction in program order. If
-this control instruction is mispredicted, then the second load must definitely
-execute after the first, leading to a serialization.  This pattern is quite
-common and seen in many benchmarks. Patterns (b) and (c) are seen occurring in
-{\tt blender}, {\tt gcc}, {\tt leela}, {\tt mcf}, {\tt omnetpp}, {\tt
-perlbench}, and {\tt xz}.  Pattern (b) is seen occurring in {\tt nab} and {\tt
-namd}. The other benchmarks mostly show pattern (a).
+resulting in a $18$ cycle increase. Here, the relationship between the load
+instructions is not simple data dependence (as in (b)), but involves a control
+instruction as well. The result of the first load is used to decide a branch or
+jump target (or the result of a predicated instruction), and the second load
+follows this instruction in program order. If this control instruction is
+mispredicted, then the second load must definitely execute after the first,
+leading to a serialization.  This pattern is quite common and seen in many
+benchmarks. Patterns (b) and (c) are seen occurring in {\tt blender}, {\tt
+gcc}, {\tt leela}, {\tt mcf}, {\tt omnetpp}, {\tt perlbench}, and {\tt xz}.
+Pattern (b) is seen occurring in {\tt nab} and {\tt namd}. The other benchmarks
+mostly show pattern (a).
 
 A similar analysis can be done regarding non-critical L1 hits. The basic
 expectation is that since the loads are not critical, delaying them should have
@@ -214,7 +234,7 @@ Section~\ref{sec:study_counter_threshold_study}.
 
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=0.9\textwidth]{"./figs/study_delay_half_miss.pdf"}
+	\includegraphics[width=0.99\textwidth]{"./figs/study_delay_half_miss.pdf"}
 	\caption{Example illustrating the masking of the delay induced by the Cache Hit Conversion experiment because of a half-miss experienced by a dependent load \label{fig:study_delay_half_miss}}
 \end{figure}
 
@@ -254,9 +274,9 @@ instructions committed per cycle (IPC) will suffice. However, in the second
 case, a more nuanced metric is needed as we do not want an unacceptable
 performance loss in the pursuit of savings.
 
-We propose that we first define two sub-metrics: {\tt performance\_ratio} ({\tt
-PR}) and {\tt savings\_ratio} ({\tt SR}). For each sub-metric, instead of
-simply comparing the model's numbers against the base case (Always Critical
+We propose that we first define two sub-metrics: {\tt performance ratio} ({\tt
+PR}) and {\tt savings ratio} ({\tt SR}). For each sub-metric, instead of
+comparing the model's numbers against just the base case (Always Critical
 ({\tt AC})), we include the Always Not Critical ({\tt ANC}) case as well.
 Thus, {\tt PR} for a model $\mathfrak{M}$ and a benchmark $b$ is defined as
 follows:
@@ -327,8 +347,7 @@ We choose $\alpha=1$ and $\beta=1$ in our studies. A good criticality model in
 the Cache Hit Conversion experiment will display a large value of the Efficacy
 Metric -- large number of hit conversions (high {\tt SR}) and low loss in
 performance (high {\tt PR}). It can be seen that both extreme models achieve an
-Efficacy Metric value of $0$, thus making them poor candidates for this
-experiment. 
+{\tt EM} value of $0$. 
 
 The Efficacy Metric over a suite of benchmarks $\mathbb{B}$ (SPEC CPU2017
 benchmark suite in this work) is simply the arithmetic mean of the individual
@@ -337,6 +356,6 @@ metric values:
 {%\footnotesize
 
 %	\[ EM_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} (\frac{{\tt \#hits\_converted}_{\mathfrak{M},b}}{{\tt \#hits}_b} \times \frac{(min(max(0, ({\tt IPC}_{\mathfrak{M},b} - {\tt IPC}_{{\tt ANC}, b})),1))}{({\tt IPC}_{{\tt AC}, b} - {\tt IPC}_{{\tt ANC}, b} )} ) }{|\mathbb{B}|} \]
-	\[ {\tt EM}_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} EM_{\mathfrak{M},b} }{|\mathbb{B}|} \]
+	\[ {\tt EM}_\mathfrak{M} = \frac{\sum_{b \in \mathbb{B}} {\tt EM}_{\mathfrak{M},b} }{|\mathbb{B}|} \]
 
 }
