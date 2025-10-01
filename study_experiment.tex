@@ -274,8 +274,8 @@ instructions committed per cycle (IPC) will suffice. However, in the second
 case, a more nuanced metric is needed as we do not want an unacceptable
 performance loss in the pursuit of savings.
 
-We propose that we first define two sub-metrics: {\tt performance ratio} ({\tt
-PR}) and {\tt savings ratio} ({\tt SR}). For each sub-metric, instead of
+We propose that we first define two sub-metrics, namely the {\tt performance ratio} ({\tt
+PR}) and the {\tt savings ratio} ({\tt SR}). For each sub-metric, instead of
 comparing the model's numbers against just the base case (Always Critical
 ({\tt AC})), we include the Always Not Critical ({\tt ANC}) case as well.
 Thus, {\tt PR} for a model $\mathfrak{M}$ and a benchmark $b$ is defined as
@@ -338,7 +338,7 @@ weighted product of the two sub-metrics:
 }
 
 The processor architect may appropriately set $\alpha$ and $\beta$ to favor
-performance or savings as per her design goals. Since the range for both ${\tt
+performance or savings as per design goals. Since the range for both ${\tt
 PR}$ and ${\tt SR}$ values is $[0,1]$, ${\tt EM}$ also has the same range. A
 model that displays a high value of ${\tt EM}$ is a desirable one, as this
 would necessitate high savings with low performance loss.

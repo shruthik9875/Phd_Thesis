@@ -204,6 +204,8 @@ most effective, as we will see in Section~\ref{sec:study_study_popular}.
 			{\tt ONEHOP} & PCR + Ac & If the number of direct or one-hop dependants of an instruction is high, or is highly variable in the recent history, then it is considered critical. Else, non-critical. Additionally, this model states that when the issue rate is large enough, all instructions are treated as non-critical. \\
 			{\tt DEPGRAPHDEPTH} & DG & If the depth of the data dependency graph of an instruction (in cycles) is large, then it is considered critical. \\%Srinivasan_1998_2
 			{\tt BN\_Br} & Bn & Delinquent branches (that are hard to predict) and their backward slices, are critical. \\
+			\hline
+			\hline
 			{\tt BN\_Ld} & Bn & Delinquent loads (that often miss at the LLC) and their backward slices, are critical. \\
 			{\tt BN\_ROB} & Bn & Instructions that often block the head of the ROB (usually loads), and their backward slices, are critical. \\
 			{\tt BN\_Br\_Ld} & Bn & Delinquent branches and loads, and their backward slices, are critical. \\

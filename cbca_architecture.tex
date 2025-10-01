@@ -99,7 +99,7 @@ $768$ control instructions may be present in the Micro-op cache. However, we do
 not present this more aggressive design aiming to keep the discussion of the
 idea simple.
 
-Each entry in the Register Alias Table (RAT) is augmented with a new field
+Each entry in the Register Alias Table (RAT) is augmented with a field 
 $latestProducerIdx$ ($9$ bits) that points to the ROB entry that is the latest
 producer of the particular architectural register (if applicable). Each ROB
 entry is augmented with the following fields: $\mu OpIndex$ ($13$ bits) that

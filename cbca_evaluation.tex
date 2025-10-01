@@ -83,8 +83,8 @@ P-PRF is of the same size as in the base processor. The size of the I-PRF is as
 described in Section~\ref{sec:cbca_additional_structures}. Results produced in one
 cluster need $3$ cycles to be communicated to the other.
 
-We additionally compare against a hypothetical variant of {\tt CbCA} called
-``{\tt Perfect I-Pipe}'' to understand the limits of our approach. In this
+We additionally compare against a hypothetical variant of {\tt CbCA} called the 
+``{\tt Perfect I-Pipe}'', to understand the limits of our approach. In this
 design, an inconsequential micro-op that is added to the I-Pipe is immediately
 executed with zero delay. Additionally, if the micro-op is a load operation,
 then the access is made to the L1-d cache. This is done to ensure that the

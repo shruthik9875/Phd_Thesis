@@ -700,6 +700,7 @@
 
 %  - finally the environment to print course list in tabular form
 \newenvironment{coursecertificate}{
+
   \newpage
   %\setcounter{page}{0}
   \cleardoublepage
@@ -733,6 +734,7 @@
     Date: & &Dy. Registrar (Academic)
   \end{tabular}} % End of Course Certificate
 }
+
 
 
 %=============================================================================
