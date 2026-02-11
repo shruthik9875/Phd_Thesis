@@ -333,7 +333,7 @@ This isn't vastly higher than the performance observed in the realistic
 variants of {\tt CbCA}.  This indicates that our proposed design of the I-Pipe
 is reasonably capable for most of the benchmarks.
 
-\textbf{Varying P-RS, I-RS, I-Q sizes}
+\textbf{Varying P-RS, I-RS, I-Q sizes}:
 We have experimented with different P-RS sizes: $80$, $120$, $160$, different
 I-Q sizes: $32$, $48$, $64$, and different I-RS sizes: $8$, $16$, and $32$.
 We keep the issue widths fixed at $<6,4>$.
@@ -379,7 +379,8 @@ a bottleneck, inconsequential instructions are steered to the primary pipe and
 treated as consequential, until the I-Pipe becomes more available. This plot
 captures the slacks of only those instructions that passed through the I-Pipe.
 
-\subsubsection{Comparison with multi-cluster designs}:
+\subsubsection{Comparison with multi-cluster designs}
+\label{sec:cbca_mutli-cluster_comparison}
 %We present only the results with the SPEC2017 benchmark suite.
 %Similar trends are seen in the GAPBS benchmark suite.
 
@@ -440,6 +441,52 @@ from the I-Pipe to the primary pipe, and delay-tolerant traffic in the other
 direction, and (ii) the consequential micro-ops are able to execute without any
 dependence on or interference from inconsequential micro-ops.
 
+\pdfcomment{An overhead analysis of the proposed data structures should be included.}
+
+\subsection{Overhead Analysis}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-1\fboxsep}{We summarize the storage, structural and dynamic overheads 
+introduced due to the additional structures added to support consequentiality‑aware execution.}}
+
+\subsubsection{Storage Overheads}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-1\fboxsep}{As mentioned in Section \ref{sec:cbca_additional_structures}, the size of ITE is 4.5KB. Modern prediction and decode structures span to tens of kilobytes. 
+This addition is lightweight and can easily be accommodated within the existing front‑end prediction and decode structures.
+Each entry in the Register Alias Table is augmented with $latestProducerIdx$ ($9$ bits). 
+This field tracks the ROB entry corresponding to the most recent producer of a given architectural register. 
+The total RAT storage overhead is therefore proportional to the number of architectural registers 
+which is negligible compared to the size of the physical register file.
+
+Every ROB entry receives several new fields necessary for incremental online inconsequentiality classification: 
+$\mu OpIndex$ ($13$ bits), $hasInconsequentialChild$ ($1$ bit), $isLatestProducerOfArchReg$ ($1$ bit),
+$isLatestProducerOfArchReg$ ($1$ bit), $isTaggedInconsequential$ ($1$ bit) and $rootID$ ($13$ bits). 
+For a 352‑entry ROB (Tigerlake‑like), this adds roughly 30 bits per entry, amounting to ~1.3 KB of additional storage, 
+which lies within the ROB metadata limits.}}
+
+\subsubsection{Structural Overheads}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-1\fboxsep}{The I‑Pipe introduces three small structures namely, 
+I‑Q: a simple in‑order queue (64 entries), 
+I‑RS: a compact reservation station (32 entries) and
+I‑PRF: a small physical register file sized to hold architectural registers plus entries in I‑Q and I‑RS. 
+As these three structures are narrow and have low read and write port counts, their area contribution is minor compared to the large, 
+highly ported register files and reservation stations present in the primary pipeline. 
+
+Two low‑complexity bypass networks are added namely, the Primary‑to‑I‑Pipe Bypass (PI‑Bypass) and I‑Pipe‑to‑Primary Bypass (IP‑Bypass). 
+A single value is forwarded across clusters per cycle. 
+These inter‑cluster networks are significantly simpler than traditional wide cross‑cluster forwarding networks.}}
+
+\subsubsection{Dynamic Overheads}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-1\fboxsep}{Algorithms \ref{alg:tagging_rename} and \ref {alg:tagging_commit}  introduce additional computations 
+during the rename and commit stages. These operations are explicitly designed to be pipelineable and 
+are performed in parallel with existing rename and commit logic. They do not lengthen the processor’s critical path.
+
+Misclassification of control instructions may cause certain inconsequential micro‑ops to be executed in the I‑Pipe or 
+certain inconsequential instructions to remain in the primary pipe. However, we have seen that these misclassifications are infrequent. 
+Incorrectly tagged consequential instructions constitute only 2.5\% of dynamic micro‑ops, and 
+incorrectly tagged inconsequential instructions constitute 0.9\%. As these rates are meagre, 
+the impact of misclassification on inter‑cluster traffic is low and prevents performance degradation.}}
 
 \begin{comment}
 SPEC

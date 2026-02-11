@@ -1,6 +1,43 @@
 \section{Background and Related Work}
 \label{sec:cash_related}
 
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/code_snippet_instructionCriticality.pdf}
+	\caption{Dataflow graph depicting Instruction Criticality.}
+  \label{fig:instruction_criticality}
+}
+\end{figure}
+
+\pdfcomment{Section 4.3.1 explains the instruction format and data-dependence ordering in detail. A
+similar explanation is missing in Chapter 3. Including comparable text in Chapter 3 would
+improve its completeness and readability.}
+
+\subsection{Instruction Criticality and Slack}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Compilers have been using the concept of ”critical path” for scheduling instructions. The
+dependence graph of the program is observed in order to find the critical path. At any
+given time, instructions in the instruction window are visible for the processor. 
+Compilers cannot see the exact implementation of critical path in a processor. Many resources
+like finite ROB, branch misprediction, commit bandwidth etc impose constraints to the
+critical path. Hence it is difficult to exploit critical path in microprocessors.
+
+This problem was solved by Field’s et al \cite{fields}, \cite{fields2002slack}. They proposed the notion of instruction criticality and slack. 
+In any given program, there exists a path(or paths)
+which has data dependency and is of maximum length. The instructions lying on this
+path is said to be critical. A delay in execution of these critical instructions, would lead to
+delay in the overall program execution. On the other hand, the non-critical instructions
+can be delayed without affecting the overall program execution time and the number of
+cycles the instruction execution can be delayed is known as slack.
+
+Consider the Figure \ref{fig:instruction_criticality}. Let us assume the eight instructions 
+take 6 cycles to complete execution. If we delay any of the instructions among I1 to I5 or I8, then 
+the total cycles taken to complete the execution will increase. These instructions are said to be critical instructions. 
+If we try to delay instruction I7 by 1 cycle or instruction I6 by 2 cycles then 
+total cycles taken to complete the execution will remain the same. These instructions are said to be non-critical and said to have slack. 
+}}
+
+
 \subsection{STTRAM based on-chip caches}
 STTRAM is a promising memory technology for building on-chip
 caches~\cite{armour, hybrid_caches_disparate_technologies,
@@ -113,7 +150,26 @@ bypasses its placement in either of the cache partitions. We augment APM to be
 cognizant of the criticality of the cache lines as well, and adapt it to suit
 the requirements at the L1 cache level.
 
-
+\subsubsection{Adaptive Placement and Migration Policy for an STT-RAM-Based LLC}
+\pdfcomment{The chapter builds upon prior work, specifically APM. A brief background subsection
+describing this work should be included to provide necessary context for the proposed
+design.}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{The ``APM''~\cite{apm} paper addressed the challenges of deploying STT-RAM, in the last-level cache (LLC).
+ While STT-RAM offers significantly higher density and lower leakage power compared to SRAM, 
+its high write latency and write energy pose serious performance and power drawbacks when used exclusively in LLCs.
+To overcome these limitations, the authors proposed a hybrid LLC architecture that combined a large number of 
+STT-RAM cache lines with a small number of SRAM cache lines. 
+The core contribution of their work is an Adaptive Placement and Migration policy that exploits the complementary strengths of both memory technologies namely, 
+the low write cost of SRAM and the high capacity and low leakage of STT-RAM.
+The policy helped to dynamically place and migrate cache blocks based on their observed access patterns. 
+The authors identified that LLC block placement is primarily triggered by write accesses and hence classified all LLC writes into three distinct categories namely, core-writes, prefetch-writes, and demand-writes. 
+To support adaptive decision-making, the authors introduced a low-overhead access pattern predictor that identified two important behaviors of the cache blocks namely,
+dead blocks (blocks unlikely to be reused) and write-burst blocks (blocks subject to intensive write activity). 
+Based on the predictor outcomes, prefetch-write blocks were initially placed in SRAM to filter inaccurate or short-lived data, 
+write-burst core-write blocks were migrated to SRAM to avoid expensive STT-RAM writes, 
+dead-on-arrival demand-write blocks were made to bypass the LLC entirely and long-lived blocks were eventually migrated to STT-RAM to exploit its high capacity. 
+Thus their approach minimized unnecessary write operations to STT-RAM while maintaining cache efficiency.}}
 %the limited lifetime issues are rapidly being resolved using a variety of approaches
 %samsung has a commercial chip with an STTRAM based on-chip cache
 %"Energy-Efficient Runtime Adaptable L1 STT-RAM Cache Design" STTRAM cache even at L1.

@@ -9,6 +9,14 @@
 }
 \end{figure}
 
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/SHR_LWB.pdf}
+	\caption{Internal structure of SHR and LWB.}
+  \label{fig:SHR_LWB}
+}
+\end{figure}
+
 \textbf{Cache structure}: Figure~\ref{fig:overview} shows the high-level
 architecture of our proposed Criticality-Aware Split Hybrid Cache (CASH). It
 has two partitions: (i) low latency, low capacity SRAM partition, called {\tt
@@ -22,14 +30,28 @@ SRAM, the {\tt $P_1$} partition occupies less than half the area of the SRAM
 arrays of the traditional cache~\cite{apm,cacherevive,multiretention}. Thus,
 there is enough space to accommodate the two partitions and the additional logic
 and structures for managing the two partitions without incurring any area
-overhead as compared to a traditional SRAM-based L1 cache. The CASH controller has a
-Status Holding Register (SHR) that can hold a maximum of sixteen entries. Each
-SHR entry corresponds to one ongoing pipeline request. Each entry contains the
+overhead as compared to a traditional SRAM-based L1 cache. 
+
+
+
+\pdfcomment{Section 3.4 describes the architecture of the hybrid cache and its associated controller. The
+SHR data structure should be illustrated with a diagram for better clarity. Similarly, a
+diagram explaining the LWB structure is required.}
+%The CASH controller has a Status Holding Register (SHR) that can hold a maximum of sixteen entries.
+
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{The CASH controller has a Status Holding Register (SHR) 
+and a Line Write Buffer (LWB). The internal structure of SHR and LWB is shown in Figure \ref {fig:SHR_LWB}. 
+SHR can hold maximum of sexteen entries.}}
+
+ Each SHR entry corresponds to one ongoing pipeline request. Each entry contains the
 following fields: (i) the type of request (read/write/prefetch), (ii) word
 address, (iii) word value (relevant only for stores), (iv) {\tt $P_0$} status
-(waiting for port/searching/miss), and (v) {\tt $P_1$} status. The controller also
-has a Line Write Buffer (LWB). The LWB contains twenty entries, one entry for
-each line waiting to be written to any one of the L1 partitions. The line could
+(waiting for port/searching/miss), and (v) {\tt $P_1$} status.
+% The controller also has a Line Write Buffer (LWB). 
+The LWB contains twenty entries, one entry for
+each line waiting to be written to any one of the L1 partitions. 
+The line could
 have originated from the L2, or may have originated from $P_1$ to be written to
 $P_0$ (termed a ``line migration'', which is discussed ahead). Each LWB entry
 contains the following fields: (i) address, (ii) line contents, (iii)
@@ -45,9 +67,17 @@ assume that the private L1 cache follows the Write-Through Write-No-Allocate
 policy, while the private L2 cache follows the Write-Back policy.
 
 \textbf{Cache access}: The pipeline waits until there is space in the SHR and
-the LWB before it issues a request to the L1 cache. Upon receiving a request
+the LWB before it issues a request to the L1 cache. 
+\pdfcomment{Cache access is performed sequentially, first to the P0 partition and then to the P1 partition.
+Why are these accesses not performed in parallel? Although the latency of L2 and P1
+accesses is overlapped, parallel P0–P1 access may further reduce access latency and should
+be discussed.}
+
+\colorbox{green}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Upon receiving a request
 from the pipeline, the CASH controller initiates a lookup in both the
-partitions, as well as the LWB.  If the requested data is found in {\tt $P_0$}
+partitions, as well as the LWB.}}  
+If the requested data is found in {\tt $P_0$}
 or the LWB, the lookup in {\tt $P_1$} is aborted. If the requested data is not
 present in {\tt $P_0$}, then a request is immediately sent to the L2 cache
 (even before the completion of the lookup in {\tt $P_1$}). Additionally, if it
@@ -66,12 +96,35 @@ unduly increase the number of L2 accesses (including both demand and prefetch)
 as this will again increase the energy consumption since the L2 is a larger
 cache.
 
+\pdfcomment{The cache placement, migration, and replacement policies are well described. However, a
+flowchart illustrating the overall operation and interaction between the various components
+would significantly improve clarity.}
+
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{The Algorithm~\ref{alg:cash_policies} details the placement and migration logic employed in CASH. 
+For a visual summary of the control flow and decision points, refer to Figures \ref {fig:CASH_place} and \ref{fig:CASH_migrate}}}
+
 When a line $\mathcal{L}$ arrives from the L2 level, the three predictors --
 Cacheline Criticality Predictor (CCP), Cacheline Deadness Predictor (CDP), and
 Cacheline Write-Intensity Predictor (CWP) -- are accessed to predict the
 criticality, deadness, and write-intensity of $\mathcal{L}$ respectively.
 These predictions are then used according to the procedure {\tt PlaceLine()} in
 Algorithm~\ref{alg:cash_policies} to place $\mathcal{L}$ in the L1 cache.
+
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/CASH_placement.pdf}
+	\caption{Flowchart representation of CASH placement policy.}
+  \label{fig:CASH_place}
+}
+\end{figure}
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/CASH_migration.pdf}
+	\caption{Flowchart representation of CASH migration policy.}
+  \label{fig:CASH_migrate}
+}
+\end{figure}
 
 \begin{algorithm}
 	\caption{Placement and migration policies in CASH}\label{alg:cash_policies}
@@ -125,9 +178,41 @@ Whenever a line needs to be placed in any of the partitions, it is first staged
 in the LWB until a write port in the corresponding partition is available. If
 there is no place in the LWB, then the placement is not attempted.
 
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/CCP_design.pdf}
+	\caption{Cacheline Criticality Predictor }
+  \label{fig:CCP}
+}
+\end{figure}
+
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/CDP_design.pdf}
+	\caption{Cacheline Deadness Predictor }
+  \label{fig:CDP}
+}
+\end{figure}
+
+\begin{figure}[h]
+\centering{
+  \includegraphics[width=0.75\columnwidth]{figs/CWP_design.pdf}
+	\caption{Cacheline Write Intensity Predictor }
+  \label{fig:CWP}
+}
+\end{figure}
+
 \textbf{Design of the predictors}: The CCP's design is inspired by the
-criticality predictor employed by Nori et al.~\cite{catch}. Whenever an
-instruction commits, an entry is made in a post-commit buffer. Each entry
+criticality predictor employed by Nori et al.~\cite{catch}. 
+\pdfcomment{The design and explanation of the CCP should be supported by detailed diagrams. While
+cross-referencing earlier chapters is acceptable, this chapter should be self-contained. The
+CCP design is substantial, and Figure 3.3 does not sufficiently capture its complexity. A more
+detailed architectural diagram is recommended.}
+
+ \colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Figure \ref{fig:CCP} illustrates the design and operation of the CCP.}}
+
+Whenever an instruction commits, an entry is made in a post-commit buffer. Each entry
 contains information to capture the three nodes -- Dispatch, Execute, and
 Commit -- as described in Section~\ref{sec:study_fields}.  When the buffer is
 half full, the contents are processed to determine the global slack of (the E
@@ -145,7 +230,14 @@ those in the hybrid cache controller such as instruction steering, scheduling,
 and prefetching~\cite{catch, hotandcold}.
 
 The CDP and the CWP are designed as done in APM~\cite{apm}, but with smaller
-dimensions. A pattern simulator unit (32-set, 6-way read, 2-way write) is
+dimensions. 
+\pdfcomment{Existing work (APM) is referenced in the discussion of CDP and CWP. The definitions and
+operation of these mechanisms should be explicitly explained in this chapter, along with
+supporting diagrams.}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Figures \ref{fig:CDP} and \ref{fig:CWP} provides an overview of the design and operational flow of the CDP and CWP, respectively.}}
+ 
+A pattern simulator unit (32-set, 6-way read, 2-way write) is
 employed to dynamically study the access patterns that the different lines in
 the cache are going through. Accordingly, dedicated predictor tables (1024
 entries; 2-bit saturating counters) for deadness and write-intensity are

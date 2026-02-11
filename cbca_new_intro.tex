@@ -38,7 +38,12 @@ instructions to be served, either from the micro-op cache or the loop buffer,
 thereby allowing the power-hungry fetch and decode units to be turned completely
 off for large portions of time.
 
-In this paper, we propose a novel technique that exploits the prediction
+\pdfcomment{Section 4.1 uses the phrase “in this paper”, which appears to be carried over from a journal
+or conference publication and should be revised to reflect thesis-style writing.}
+
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
+In this work}}, we propose a novel technique that exploits the prediction
 accuracy achieved in the front-end to steer instructions into clusters. This is
 akin to the prediction accuracy being exploited to turn off power-hungry
 structures. Specifically, the control-flow instructions whose outcomes are

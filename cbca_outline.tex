@@ -101,8 +101,27 @@ performance inter-cluster result forwarding logics is capable of achieving
 significant area and power savings, while maintaining performance. The
 architecture is described in detail in Section~\ref{sec:cbca_arch}.
 
+\pdfcomment{Section 4.4.1 mentions incorrect classification of instructions by hardware. It is unclear
+whether the classification is performed entirely by hardware in the proposed design or
+whether compiler assistance is involved. This distinction should be clearly explained.}
+
+
+\subsection{Purely Hardware based classification}
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{In the proposed architecture, the inconsequentiality classification is performed entirely in hardware. 
+We have not used any offline profiling, annotations or compiler‑inserted markers.  
+The designed Inconsequentiality Tagging Engine (ITE) (Refer Section \ref{sec:cbca_additional_structures}) monitors the live micro‑op stream, consults branch prediction outcomes, 
+performs an incremental and fully online dependency analysis using Register Alias Table (RAT) metadata available during rename and commit events (Refer Algorithms \ref{alg:tagging_rename} and \ref{alg:tagging_commit} presented in Section \ref{sec:cbca_detection}).
+Tagging root inconsequential control micro‑ops (during commit time) and propagating tags to their ancestors (during rename time) are implemented in hardware and are pipelineable with negligible timing impact. 
+Misclassifications that occur due to occasional prediction errors are also corrected in hardware by resetting tags and invalidating affected roots at commit. }}
+
 \subsection{Effects of inconsequentiality misclassification}
 \label{sec:cbca_misprediction_effects}
+\pdfcomment{In the experimental evaluation, were there cases where mispredictions resulted in result
+communication between the primary pipeline and the I-pipe? If so, these scenarios and their
+impact should be discussed.}
+\colorbox{green}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
 As seen in Section~\ref{sec:cbca_characterization}, it is possible that the hardware
 does an incorrect classification of a dynamic instruction as consequential or
 inconsequential. We now reason about the effect that such misclassifications will
@@ -139,7 +158,7 @@ instruction, then its execution is delayed and can potentially harm
 performance. If the consumer is one that solely leads to a correctly predicted
 control instruction, then the increased traffic latency does not affect the
 overall performance because the consumer and its descendants are delay
-tolerant.
+tolerant.}}
 
 % To complete the design, we include circuitry that dynamically identifies
 % inconsequential micro-ops and tags them in them in the micro-op cache. When

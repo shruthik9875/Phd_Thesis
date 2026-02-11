@@ -82,8 +82,35 @@ twice that of the I-RS. Each entry in this queue is a physical register ID and
 the corresponding data value. The IPipe-to-Primary Bypass (IP-Bypass) has an
 analogous structure.
 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\textwidth]{figs/ITE_structure.pdf}
+	\caption{Inconsequentiality Table. }
+    \label{fig:ITE_structure}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\textwidth]{figs/RAT_structure.pdf}
+	\caption{Register Alias Table entry. }
+    \label{fig:RAT_structure}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\textwidth]{figs/ROB_structure.pdf}
+	\caption{Reorder buffer entry. }
+    \label{fig:ROB_structure}
+\end{figure}
+
+\pdfcomment{A detailed diagram of the ITE is required for better understanding, as the current
+explanation is entirely textual. A diagram for the RTE would also be helpful.}
+
 The {\em Inconsequential Tagging Engine} (ITE) contains of a table named
-``Inconsequentiality Table'' (IT). It has 2304 entries, with each entry
+``Inconsequentiality Table'' (IT). 
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Refer Figure \ref{fig:ITE_structure}.}}.
+It has 2304 entries, with each entry
 corresponding to a micro-op in the Micro-op cache (maximum of $2304$ micro-ops
 in Tigerlake's Micro-op cache). It is accessed through simple, direct indexing
 (no tag match required). It has sufficient ports (two read and two write) so
@@ -101,7 +128,10 @@ idea simple.
 
 Each entry in the Register Alias Table (RAT) is augmented with a field 
 $latestProducerIdx$ ($9$ bits) that points to the ROB entry that is the latest
-producer of the particular architectural register (if applicable). Each ROB
+producer of the particular architectural register (if applicable). 
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Figure \ref{fig:RAT_structure} shows this field $latestProducerIdx$  added in the RAT entry.}}.
+ Each ROB
 entry is augmented with the following fields: $\mu OpIndex$ ($13$ bits) that
 indicates the position of the corresponding micro-op in the Micro-op Cache,
 $hasConsequentialChild$ that indicates if the micro-op has any consequential
@@ -114,7 +144,9 @@ as inconsequential, and $rootID$ ($13$ bits) that has two meanings based on the
 context: (i) if the micro-op is already tagged as inconsequential, this field
 indicates the $\mu OpIndex$ of its root, and (ii) if the micro-op is under
 consideration to be tagged as inconsequential, then this field indicates the
-$\mu OpIndex$ of the root, should this micro-op be tagged as inconsequential.
+$\mu OpIndex$ of the root, should this micro-op be tagged as inconsequential. \colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Figure \ref{fig:ROB_structure}shows the fields added to in the ROB entry.}}.
+ 
 
 %TODO The total hardware overhead is under $4.3 KB$. Doesn't make sense to mention
 %hardware overhead, since we are reducing the resources in the primary pipe
@@ -213,6 +245,12 @@ to employ the micro-op as a root.  The particular micro-op is tagged as
 inconsequential in the IT.
 
 \subsubsection{Dependency analysis to identify inconsequential micro-ops}
+\pdfcomment{The analysis of inconsequentiality relies on managing metadata related to prediction
+accuracy and related metrics. Can this analysis be performed online for arbitrary
+applications? Specifically, is it possible to identify inconsequential instructions dynamically at
+run time?}
+\colorbox{green}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
 We perform a fully online dependency analysis to identify those micro-ops whose
 results are consumed by only inconsequential micro-ops. The analysis progresses
 in an incremental manner where in one iteration, only the immediate parents of
@@ -221,7 +259,7 @@ inconsequential as well. The analysis involves confirming that the OLC of the
 parent does not contain any consequential micro-ops. The approach of
 considering only the immediate parents in one iteration, and then growing the
 set of candidates to consider older ancestors in future iterations, is similar
-to Iterative Backward Dependence Analysis (IBDA)~\cite{carlson2015load}.
+to Iterative Backward Dependence Analysis (IBDA)~\cite{carlson2015load}.}}
 %It
 %bears noting that until this incremental process of identification completes,
 %instructions that contribute solely to the outcome of the root instruction

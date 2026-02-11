@@ -54,14 +54,35 @@ similar capacity as a traditional SRAM-only cache in a lesser area. Therefore,
 our hybrid L1 cache offers a higher cache capacity while occupying a similar
 area.
 
-Through extensive experimentation on the CPU2017 benchmarks, we show that our
-proposed hybrid L1 cache offers an average performance improvement of $6.1 \%$
-with a modest increase in energy consumption of $1.7 \%$ as compared to an
-SRAM-only cache occupying a similar area, thereby achieving the abstraction of a
-fast (for critical \texttt{load}s) yet large (for delay-tolerant \texttt{load}s)
-memory store.
+%Through extensive experimentation on the CPU2017 benchmarks, we show that our
+%proposed hybrid L1 cache offers an average performance improvement of $6.1 \%$
+%with a modest increase in energy consumption of $1.7 \%$ as compared to an
+%SRAM-only cache occupying a similar area, thereby achieving the abstraction of a
+%fast (for critical \texttt{load}s) yet large (for delay-tolerant \texttt{load}s)
+%memory store.
 
+\pdfcomment{The architectural and conceptual novelty of the proposed design should be more clearly
+articulated. In its current form, the proposal appears to be heavily based on existing work,
+and the specific contributions beyond prior approaches need to be highlighted.}
 
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
+\subsection{Key Contribustions in CASH}
+\begin{itemize}
+	\item Criticality-aware L1 cache design: 
+	We propose CASH, the first L1 data cache architecture that employs instruction criticality to tolerate diverse cache access 
+	latencies within a split SRAM–STTRAM design.
+	\item Latency-tolerant use of STTRAM at L1: Prior STTRAM L1 proposals relied on circuit-level mitigation or retention relaxation. Our 
+	CASH uses instruction slack to safely accommodate higher STTRAM read latencies.
+	\item Exclusive split-partition L1 organization: CASH introduces an exclusive SRAM–STTRAM partitioning at L1, which helps to  
+	increase the effective capacity and also avoids coherence overhead between the partitions.
+	\item Criticality-driven placement and migration policies: We integrated criticality, deadness and write-intensity predictors into the L1 cache controller
+	 which is tailored for tight L1 timing constraints and energy consumption.
+	\item Through extensive experimentation on the CPU2017 benchmarks, we show that our
+	proposed hybrid L1 cache offers an average performance improvement of $6.1 \%$ with a modest increase in energy consumption of $1.7 \%$ as compared to an
+	SRAM-only cache occupying a similar area, thereby achieving the abstraction of a fast (for critical \texttt{load}s) yet large (for delay-tolerant \texttt{load}s)
+	memory store.
+\end{itemize}}}
 % In this work, we address the issue of the higher read latency in STTRAM caches
 % as compared to the conventional SRAM ones. In an STTRAM cache, we are forced to
 % perform a read using a low current over a longer duration to avoid the
