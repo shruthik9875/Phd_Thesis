@@ -11,8 +11,8 @@
 
 \begin{figure}[h]
 \centering{
-  \includegraphics[width=0.75\columnwidth]{figs/SHR_LWB.pdf}
-	\caption{Internal structure of SHR and LWB.}
+  \includegraphics[width=0.95\columnwidth]{figs/SHR_LWB.pdf}
+	\caption{Internal structure of SHR and LWB}
   \label{fig:SHR_LWB}
 }
 \end{figure}
@@ -41,8 +41,7 @@ diagram explaining the LWB structure is required.}
 
 \colorbox{yellow}{%
  \parbox{\dimexpr\linewidth-2\fboxsep}{The CASH controller has a Status Holding Register (SHR) 
-and a Line Write Buffer (LWB). The internal structure of SHR and LWB is shown in Figure \ref {fig:SHR_LWB}. 
-SHR can hold maximum of sexteen entries.}}
+and a Line Write Buffer (LWB). The internal structure of the SHR and the LWB is shown in Figure~\ref{fig:SHR_LWB}. The SHR can hold maximum of sixteen entries.}}
 
  Each SHR entry corresponds to one ongoing pipeline request. Each entry contains the
 following fields: (i) the type of request (read/write/prefetch), (ii) word
@@ -100,9 +99,11 @@ cache.
 flowchart illustrating the overall operation and interaction between the various components
 would significantly improve clarity.}
 
+\begin{comment}
 \colorbox{yellow}{%
  \parbox{\dimexpr\linewidth-2\fboxsep}{The Algorithm~\ref{alg:cash_policies} details the placement and migration logic employed in CASH. 
 For a visual summary of the control flow and decision points, refer to Figures \ref {fig:CASH_place} and \ref{fig:CASH_migrate}}}
+\end{comment}
 
 When a line $\mathcal{L}$ arrives from the L2 level, the three predictors --
 Cacheline Criticality Predictor (CCP), Cacheline Deadness Predictor (CDP), and
@@ -111,6 +112,7 @@ criticality, deadness, and write-intensity of $\mathcal{L}$ respectively.
 These predictions are then used according to the procedure {\tt PlaceLine()} in
 Algorithm~\ref{alg:cash_policies} to place $\mathcal{L}$ in the L1 cache.
 
+\begin{comment}
 \begin{figure}[h]
 \centering{
   \includegraphics[width=0.75\columnwidth]{figs/CASH_placement.pdf}
@@ -125,6 +127,7 @@ Algorithm~\ref{alg:cash_policies} to place $\mathcal{L}$ in the L1 cache.
   \label{fig:CASH_migrate}
 }
 \end{figure}
+\end{comment}
 
 \begin{algorithm}
 	\caption{Placement and migration policies in CASH}\label{alg:cash_policies}
@@ -132,11 +135,11 @@ Algorithm~\ref{alg:cash_policies} to place $\mathcal{L}$ in the L1 cache.
 	\footnotesize
 	\begin{algorithmic}[1]
 		\Procedure{PlaceLine}{$\mathcal{L}$}
-			\If{$\mathcal{L}$ is dead}
+			\If{CDP predicts that $\mathcal{L}$ is dead}
 				\State bypass the L1 cache\;
-			\ElsIf{$\mathcal{L}$ is critical}
+			\ElsIf{CCP predicts that $\mathcal{L}$ is critical}
 				\State place $\mathcal{L}$ in {\tt $P_0$}\;
-			\ElsIf{$\mathcal{L}$ is write-intensive}
+			\ElsIf{CWP predicts that $\mathcal{L}$ is write-intensive}
 				\State bypass the L1 cache\;
 			\Else
 				\State place $\mathcal{L}$ in {\tt $P_1$}\;
@@ -159,9 +162,9 @@ Algorithm~\ref{alg:cash_policies} to place $\mathcal{L}$ in the L1 cache.
 \end{comment}
 
 		\Procedure{MigrateOnHit\_$P_1$\_to\_$P_0$}{}
-			\If{access to line $\mathcal{L}^h_1$ hits in {\tt $P_1$} and $\mathcal{L}^h_1$ is not dead and\\
-				$\;\;$((access is a write and $\mathcal{L}^h_1$ is write-intensive) or ($\mathcal{L}^h_1$ is critical))}
-				\State migrate $\mathcal{L}^h_1$ to {\tt $P_0$}\;
+			\If{access to line $\mathcal{L}^h_1$ hits in {\tt $P_1$} and $\mathcal{L}^h_1$ is predicted not dead by CDP \textbf{and}\\
+				$\;\;$((access is a write and $\mathcal{L}^h_1$ is predicted write-intensive by CWP) \textbf{or} ($\mathcal{L}^h_1$ is predicted critical by CCP))}
+				\State migrate $\mathcal{L}^h_1$ to {\tt $P_0$} through the LWB\;
 			\EndIf
 		\EndProcedure
 	\end{algorithmic}
@@ -180,7 +183,7 @@ there is no place in the LWB, then the placement is not attempted.
 
 \begin{figure}[h]
 \centering{
-  \includegraphics[width=0.75\columnwidth]{figs/CCP_design.pdf}
+  \includegraphics[width=0.99\columnwidth]{figs/CCP_design.pdf}
 	\caption{Cacheline Criticality Predictor }
   \label{fig:CCP}
 }
@@ -189,11 +192,11 @@ there is no place in the LWB, then the placement is not attempted.
 \begin{figure}[h]
 \centering{
   \includegraphics[width=0.75\columnwidth]{figs/CDP_design.pdf}
-	\caption{Cacheline Deadness Predictor }
+	\caption{Cacheline Deadness Predictor and Cacheline Write-Intensity Predictor}
   \label{fig:CDP}
 }
 \end{figure}
-
+\begin{comment}
 \begin{figure}[h]
 \centering{
   \includegraphics[width=0.75\columnwidth]{figs/CWP_design.pdf}
@@ -201,17 +204,20 @@ there is no place in the LWB, then the placement is not attempted.
   \label{fig:CWP}
 }
 \end{figure}
+\end{comment}
 
-\textbf{Design of the predictors}: The CCP's design is inspired by the
-criticality predictor employed by Nori et al.~\cite{catch}. 
 \pdfcomment{The design and explanation of the CCP should be supported by detailed diagrams. While
 cross-referencing earlier chapters is acceptable, this chapter should be self-contained. The
 CCP design is substantial, and Figure 3.3 does not sufficiently capture its complexity. A more
 detailed architectural diagram is recommended.}
 
  \colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Figure \ref{fig:CCP} illustrates the design and operation of the CCP.}}
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
+\textbf{Design of the predictors}: The CCP's design is inspired by the
+seminal Fields model of criticality~\cite{catch}, discussed at length
+in Section~\ref{sec:study_fields}. We include a brief recap here.
 
+Figure \ref{fig:CCP} illustrates the design and operation of the CCP.}}
 Whenever an instruction commits, an entry is made in a post-commit buffer. Each entry
 contains information to capture the three nodes -- Dispatch, Execute, and
 Commit -- as described in Section~\ref{sec:study_fields}.  When the buffer is
@@ -229,13 +235,13 @@ components of the CCP can be used to guide a variety of policies in addition to
 those in the hybrid cache controller such as instruction steering, scheduling,
 and prefetching~\cite{catch, hotandcold}.
 
-The CDP and the CWP are designed as done in APM~\cite{apm}, but with smaller
-dimensions. 
+The CDP and the CWP are designed as done in APM (see Section~\ref{sec:apm}),
+but with smaller dimensions. 
 \pdfcomment{Existing work (APM) is referenced in the discussion of CDP and CWP. The definitions and
 operation of these mechanisms should be explicitly explained in this chapter, along with
 supporting diagrams.}
 \colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Figures \ref{fig:CDP} and \ref{fig:CWP} provides an overview of the design and operational flow of the CDP and CWP, respectively.}}
+ \parbox{\dimexpr\linewidth-2\fboxsep}{Figure~\ref{fig:CDP} provides an overview of the design and operational flow of the CDP and CWP.}}
  
 A pattern simulator unit (32-set, 6-way read, 2-way write) is
 employed to dynamically study the access patterns that the different lines in

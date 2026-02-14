@@ -51,6 +51,11 @@ augmentations to a base state-of-the-art high performance out-of-order
 processor core. We assume a base Intel Tigerlake microarchitecture, which has a
 single scheduler design and a single reservation station denoted by P-RS.
 
+\pdfcomment{Section 4.5.1 provides the number of read and write ports for the
+register files. These numbers should be compared with those of standard
+processors employing multicluster organizations to better position the proposed
+design with respect to the state of the art.}
+
 As mentioned earlier, in addition to the primary pipe, we have an additional
 pipe called the I-Pipe. It consists of a simple in-order queue I-Q, and a
 reservation station I-RS. The combined size of the I-Q and the I-RS is much
@@ -63,10 +68,16 @@ determined solely by the issue width of the primary pipe (I-Pipe). The number
 of read ports in the P-PRF (I-PRF) is determined by the issue width of the
 primary pipe (I-Pipe), along with one additional read port to serve requests
 from the other cluster. The number of read ports in the P-RS (I-RS) is
-determined solely by the issue width of the primary pipe (I-Pipe).  The number
+determined solely by the issue width of the primary pipe (I-Pipe) \textcolor{yellow}
+{(just as the case with a state-of-the-art multi-cluster design)}. The number
 of write ports in the P-RS (I-RS) is one more than the issue width of the
 primary pipe (I-Pipe).  The additional write port is to receive values from the
-inter-cluster IPipe-to-Primary Bypass (Primary-to-IPipe Bypass). The number of
+inter-cluster IPipe-to-Primary Bypass (Primary-to-IPipe Bypass) \textcolor{yellow}
+{(in contrast, the cumulative number of write ports across all register files
+in a state-of-the-art multi-cluster design is usually equal to the cumulative
+issue width across all register files when register write specialization is
+employed~\cite{revisitingsuperscalarthesis})}.
+	The number of
 read and write ports in the I-Q is determined solely by the issue width of the
 I-Pipe. Each pipe has its own set of functional units.  The I-Pipe does not
 have a store unit because as noted in Section~\ref{sec:cbca_definitions}, store
@@ -84,32 +95,32 @@ analogous structure.
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.98\textwidth]{figs/ITE_structure.pdf}
-	\caption{Inconsequentiality Table. }
+    \includegraphics[width=0.75\textwidth]{figs/ITE_structure.pdf}
+	\caption{Inconsequentiality Table}
     \label{fig:ITE_structure}
 \end{figure}
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.98\textwidth]{figs/RAT_structure.pdf}
-	\caption{Register Alias Table entry. }
+    \includegraphics[width=0.9\textwidth]{figs/RAT_structure.pdf}
+	\caption{Register Alias Table (fields added in CbCA are indicated in red) }
     \label{fig:RAT_structure}
 \end{figure}
 
+\begin{comment}
 \begin{figure}
     \centering
     \includegraphics[width=0.98\textwidth]{figs/ROB_structure.pdf}
-	\caption{Reorder buffer entry. }
+	\caption{Reorder Buffer (fields added in CbCA are indicated in red)}
     \label{fig:ROB_structure}
 \end{figure}
+\end{comment}
 
 \pdfcomment{A detailed diagram of the ITE is required for better understanding, as the current
 explanation is entirely textual. A diagram for the RTE would also be helpful.}
 
 The {\em Inconsequential Tagging Engine} (ITE) contains of a table named
-``Inconsequentiality Table'' (IT). 
-\colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Refer Figure \ref{fig:ITE_structure}.}}.
+``Inconsequentiality Table'' (IT) \textcolor{yellow}{(see Figure~\ref{fig:ITE_structure})}. 
 It has 2304 entries, with each entry
 corresponding to a micro-op in the Micro-op cache (maximum of $2304$ micro-ops
 in Tigerlake's Micro-op cache). It is accessed through simple, direct indexing
@@ -128,11 +139,12 @@ idea simple.
 
 Each entry in the Register Alias Table (RAT) is augmented with a field 
 $latestProducerIdx$ ($9$ bits) that points to the ROB entry that is the latest
-producer of the particular architectural register (if applicable). 
-\colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Figure \ref{fig:RAT_structure} shows this field $latestProducerIdx$  added in the RAT entry.}}.
+producer of the particular architectural register (if applicable)
+\textcolor{yellow}{(see Figure~\ref{fig:RAT_structure})}.
  Each ROB
-entry is augmented with the following fields: $\mu OpIndex$ ($13$ bits) that
+entry is augmented
+%\textcolor{yellow}{(see Figure~\ref{fig:ROB_structure})}
+with the following fields: $\mu OpIndex$ ($13$ bits) that
 indicates the position of the corresponding micro-op in the Micro-op Cache,
 $hasConsequentialChild$ that indicates if the micro-op has any consequential
 micro-op that consumes its register result, $hasInconsequentialChild$ that
@@ -144,9 +156,7 @@ as inconsequential, and $rootID$ ($13$ bits) that has two meanings based on the
 context: (i) if the micro-op is already tagged as inconsequential, this field
 indicates the $\mu OpIndex$ of its root, and (ii) if the micro-op is under
 consideration to be tagged as inconsequential, then this field indicates the
-$\mu OpIndex$ of the root, should this micro-op be tagged as inconsequential. \colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Figure \ref{fig:ROB_structure}shows the fields added to in the ROB entry.}}.
- 
+$\mu OpIndex$ of the root, should this micro-op be tagged as inconsequential. 
 
 %TODO The total hardware overhead is under $4.3 KB$. Doesn't make sense to mention
 %hardware overhead, since we are reducing the resources in the primary pipe

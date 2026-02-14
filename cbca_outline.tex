@@ -106,13 +106,12 @@ whether the classification is performed entirely by hardware in the proposed des
 whether compiler assistance is involved. This distinction should be clearly explained.}
 
 
-\subsection{Purely Hardware based classification}
 \colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{In the proposed architecture, the inconsequentiality classification is performed entirely in hardware. 
-We have not used any offline profiling, annotations or compiler‑inserted markers.  
-The designed Inconsequentiality Tagging Engine (ITE) (Refer Section \ref{sec:cbca_additional_structures}) monitors the live micro‑op stream, consults branch prediction outcomes, 
-performs an incremental and fully online dependency analysis using Register Alias Table (RAT) metadata available during rename and commit events (Refer Algorithms \ref{alg:tagging_rename} and \ref{alg:tagging_commit} presented in Section \ref{sec:cbca_detection}).
-Tagging root inconsequential control micro‑ops (during commit time) and propagating tags to their ancestors (during rename time) are implemented in hardware and are pipelineable with negligible timing impact. 
+ \parbox{\dimexpr\linewidth-2\fboxsep}{It bears noting that in the proposed architecture, the inconsequentiality classification is performed entirely in hardware. 
+There is no offline profiling, annotations or compiler‑inserted markers.  
+The designed Inconsequentiality Tagging Engine (ITE) (see Section \ref{sec:cbca_additional_structures}) monitors the live micro‑op stream, consults branch prediction outcomes, 
+performs an incremental and fully online dependency analysis using Register Alias Table (RAT) metadata available during rename and commit events (see Section \ref{sec:cbca_detection}).
+Tagging root inconsequential control micro-ops (during commit time) and propagating tags to their ancestors (during rename time) are implemented in hardware and are pipelineable with no timing impact. 
 Misclassifications that occur due to occasional prediction errors are also corrected in hardware by resetting tags and invalidating affected roots at commit. }}
 
 \subsection{Effects of inconsequentiality misclassification}

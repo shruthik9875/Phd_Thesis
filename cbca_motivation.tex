@@ -72,16 +72,6 @@ having any effect on the functional correctness.  Such skipping of instructions
 can free up resources for the execution of truly consequential instructions,
 enabling us to execute more efficiently.
 
-\pdfcomment{Section 4.3.2 states that 22% of instructions are classified as inconsequential. It is unclear
-how this figure is derived. Although the procedure is described later in the chapter, an
-explicit cross-reference should be provided here for clarity.}
-
-\colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{
-The practical realization of the concepts introduced here is given by
- Algorithms \ref{alg:tagging_rename} and \ref{alg:tagging_commit} in Section \ref{sec:cbca_detection}), 
-which describe how instructions are tagged in our implementation. }}
-
 \subsection{Characterization of inconsequential instructions}
 \label{sec:cbca_characterization}
 
@@ -130,7 +120,17 @@ them to have a large number of inconsequential instructions as well. We first
 characterize the hypothetical case of a perfect branch predictor, which
 accurately predicts the outcome of all control instructions. This allows us to
 treat all control instructions as root inconsequential instructions, and study
-the inconsequential instructions seeded from them. We denote this class of
+the inconsequential instructions seeded from them
+
+\pdfcomment{Section 4.3.2 states that 22% of instructions are classified as inconsequential. It is unclear
+how this figure is derived. Although the procedure is described later in the chapter, an
+explicit cross-reference should be provided here for clarity.}
+
+\colorbox{yellow}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
+	 (the practical realization of the inconsequential instruction identification process
+is discussed ahead in Section \ref{sec:cbca_detection}).}}
+We denote this class of
 instructions by ``PI'' (tagged \underline{I}nconsequential while employing a
 \underline{P}erfect predictor).
 Figure~\ref{fig:cbca_inconsequential_instruction_distribution} shows our findings

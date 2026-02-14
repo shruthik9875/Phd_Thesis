@@ -41,7 +41,7 @@ instruction should be summarized.}
  the distribution of global slack of accesses made to given cache lines. We employed the Tejas architectural
  simulator for our studies (the detailed experimental methodology is given in Section~\ref{sec:cash_eval}).}}
 \colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{We marked the criticality for every instruction using the slack-based methodology described in the Field's model. 
+	\parbox{\dimexpr\linewidth-2\fboxsep}{We marked the criticality for every instruction using the slack-based methodology described in the Field's model (see Section~\ref{sec:study_fields} for a detailed discussion). 
 As per the model, the dynamic execution of the program is represented as a directed dependence graph, where each instruction is modeled using three nodes which correspond
 to decode, execute and commit events. Graph edges represent pipeline ordering constraints, data dependencies, cache access latencies as observed at run time and other 
 microarchitectural constraints like decode width, commit width, reorder buffer capacity and branch mispredictions.
