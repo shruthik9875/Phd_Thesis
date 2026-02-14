@@ -18,27 +18,39 @@ straightforward replacement of SRAM arrays with STTRAM arrays is not feasible
 because STTRAM cells suffer from two problems (elaborated in
 Section~\ref{sec:cash_related}): (i) reads and writes take longer as compared to
 traditional Static RAM (SRAM) cells (with writes taking longer than reads), and
-(ii) writes consume more dynamic energy as compared to SRAM cells. A prominent
-approach to overcome these limitations is to use STTRAMs at lower levels of the
-memory hierarchy where the accesses are fewer and access latencies are typically
-higher. This is further extended by combining the high-capacity STTRAM cache
+(ii) writes consume more dynamic energy as compared to SRAM cells.
+
+\pdfcomment{The architectural and conceptual novelty of the proposed design should be more clearly
+articulated. In its current form, the proposal appears to be heavily based on existing work,
+and the specific contributions beyond prior approaches need to be highlighted.}
+
+\colorbox{cyan}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{
+There are broadly two prominent approaches to overcoming these limitations.
+The first is to employ reduced retention STTRAM caches which require
+complex refresh mechanisms, but provide for lower access latency and
+energy~\cite{relaxing_nonvolatility}. The second is to emply full retention
+STTRAM caches, but at the lower levels of the memory hierarchy where the accesses
+are fewer and access latencies are typically
+higher. This second approach is further extended by combining the high-capacity STTRAM cache
 banks with SRAM cache banks to create hybrid caches. The SRAM bank helps reduce
 the dynamic energy consumed by holding write-intensive cache lines. A
 state-of-the-art technique under this approach also avoids writing dead (brought
-to the cache but never used) cache lines into the STTRAM bank~\cite{apm}. An
-orthogonal approach is to employ a reduced retention STTRAM caches which require
-complex refresh mechanisms, but provide for lower access latency and
-energy~\cite{relaxing_nonvolatility}.
+to the cache but never used) cache lines into the STTRAM bank~\cite{apm}. 
 
 In this work, we propose a novel hybrid cache, called Criticality Aware Split
-Hybrid cache (CASH), that makes it amenable for use at the L1 level. Our
-proposed hybrid cache consists of two partitions: (i) $P_0$ - partition
-implemented using SRAM array, and (ii) $P_1$ - partition implemented using
-STTRAM array. The $P_0$ partition will hold only those cache lines that are
-likely to be accessed by critical \texttt{load} instructions -- delaying these
-\texttt{load} instructions will increase the execution time of the application,
-and the $P_1$ partition will hold cache lines that are likely to be accessed by
-delay-tolerant \texttt{load} instructions.
+Hybrid cache (CASH). Unline past works, CASH uses a full retention STTRAM cache
+partition $P_1$, and an SRAM cache partition $P_0$, to form the highest level
+of the memory hierarchy, closest to the pipeline, that is, the L1 level cache.
+CASH is able to achieve this efficiently through the novel use of instruction
+criticality in guiding the cache policies. The principle of the architecture is
+that (i) the low latency, high energy consuming, SRAM-based $P_0$ partition
+will be used to hold only those cache lines that are likely to be accessed by
+critical \texttt{load} instructions -- delaying these \texttt{load}
+instructions will increase the execution time of the application, and (ii) the
+high latency, low energy consuming, STTRAM-based $P_1$ partition will be used
+to hold cache lines that are likely to be accessed by delay-tolerant
+\texttt{load} instructions.}}
 
 Our characterization of the SPEC CPU2017 (elaborated in
 Section~\ref{sec:cash_characterization}) shows that the number of \texttt{load}
@@ -61,15 +73,16 @@ area.
 %fast (for critical \texttt{load}s) yet large (for delay-tolerant \texttt{load}s)
 %memory store.
 
+\begin{comment}
 \pdfcomment{The architectural and conceptual novelty of the proposed design should be more clearly
 articulated. In its current form, the proposal appears to be heavily based on existing work,
 and the specific contributions beyond prior approaches need to be highlighted.}
 
 \colorbox{yellow}{%
  \parbox{\dimexpr\linewidth-2\fboxsep}{
-\subsection{Key Contribustions in CASH}
+\subsection{Key Contributions in CASH}
 \begin{itemize}
-	\item Criticality-aware L1 cache design: 
+	\item Criticality-awareness hybrid cache design: 
 	We propose CASH, the first L1 data cache architecture that employs instruction criticality to tolerate diverse cache access 
 	latencies within a split SRAM–STTRAM design.
 	\item Latency-tolerant use of STTRAM at L1: Prior STTRAM L1 proposals relied on circuit-level mitigation or retention relaxation. Our 
@@ -83,6 +96,7 @@ and the specific contributions beyond prior approaches need to be highlighted.}
 	SRAM-only cache occupying a similar area, thereby achieving the abstraction of a fast (for critical \texttt{load}s) yet large (for delay-tolerant \texttt{load}s)
 	memory store.
 \end{itemize}}}
+\end{comment}
 % In this work, we address the issue of the higher read latency in STTRAM caches
 % as compared to the conventional SRAM ones. In an STTRAM cache, we are forced to
 % perform a read using a low current over a longer duration to avoid the

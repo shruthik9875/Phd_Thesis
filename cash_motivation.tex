@@ -35,6 +35,11 @@ Although the procedure for identifying critical instructions is described in ear
 brief description of the experimental methodology should be included here for
 completeness. In particular, the method used to determine the global slack for each
 instruction should be summarized.}
+\colorbox{cyan}{%
+ \parbox{\dimexpr\linewidth-2\fboxsep}{We studied the SPEC2017 benchmark suite to understand the distribution
+ of global slack in load instructions. We also observed from the cache line point of view to understand
+ the distribution of global slack of accesses made to given cache lines. We employed the Tejas architectural
+ simulator for our studies (the detailed experimental methodology is given in Section~\ref{sec:cash_eval}).}}
 \colorbox{yellow}{%
  \parbox{\dimexpr\linewidth-2\fboxsep}{We marked the criticality for every instruction using the slack-based methodology described in the Field's model. 
 As per the model, the dynamic execution of the program is represented as a directed dependence graph, where each instruction is modeled using three nodes which correspond
