@@ -62,24 +62,32 @@ prefetched line corresponding to a non-critical load will likely not be
 beneficial to performance, but the risk of the prefetched line causing cache
 pollution remains the same, and (ii) the prefetcher's training suffers less
 noise as it is trained only for critical load instructions.
-
 Studies show that a large number of the dynamic instructions in modern
 workloads are not very ``{\em critical}'', that is, they are not very important
 when it comes to determining the overall
 performance~\cite{fields2002slack,catch}.  This has motivated researchers to
 propose methods to improve a processor's efficiency by defining policies and
-optimizations that are guided by the notion of instruction criticality.  We
-survey such proposals in Chapter~\ref{sec:study}. We also survey different
-instruction criticality models and present a novel classification of these.  We
-compare the various studied models on the basis of their effectiveness in
-guiding a ``Cache Hit Conversion'' experiment, and through this demonstrate how
-such comparison experiments may be constructed for other processor policies or
-optimizations.  We study our findings and use our learning to devise a
-structured methodology to synthesize candidate criticality models of the class
+optimizations that are guided by the notion of instruction criticality.
+
+\textcolor{blue}{This thesis explores various facets of this idea of {\em
+Instruction Criticality}. We look into both the efficient computing of
+instruction criticality at runtime, as well as employing of instruction
+criticality to guide novel microarchitectures. When it comes to computing
+instruction criticality, there are many models proposed in the literature,
+which we survey and classify in Chapter~\ref{sec:study}. We found that there is no
+straightforward way to compare the efficacies of instruction criticality models (in
+contrast with branch prediction, for example, where the efficacy of a
+predictor is intuitively its accuracy). This led us to propose a methodology
+to compare the efficacy of models, which we convince can only be done
+in the context of a given architectural optimization that is guided
+by the instruction criticality models. Based on this comparison methodology,
+we compare the various models in the literature, and} use our learning to devise a
+structured methodology to synthesize new candidate criticality models of the class
 found to be most effective. This will help a researcher navigate the vast
 design space of this class of criticality models.
 
-In Chapter~\ref{sec:cash}, we employ instruction criticality in the design of a
+\textcolor{blue}{We then turn to proposing novel microarchitectural optimizations based on
+instruction criticality.} In Chapter~\ref{sec:cash}, we employ instruction criticality in the design of a
 novel hybrid L1 cache. Spin Torque Transfer Random Access Memory (STTRAM) is a
 promising memory technology that has the desirable properties of low area and
 low leakage energy consumption. This should enable us to realize large L1
