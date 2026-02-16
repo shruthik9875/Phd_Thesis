@@ -30,26 +30,26 @@
 % \end{figure*}
 % \end{comment}
 
-\pdfcomment{Figures 3.1 and 3.2 present statistics on critical load instructions and their distribution.
-Although the procedure for identifying critical instructions is described in earlier chapters, a
-brief description of the experimental methodology should be included here for
-completeness. In particular, the method used to determine the global slack for each
-instruction should be summarized.}
-\colorbox{cyan}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{We studied the SPEC2017 benchmark suite to understand the distribution
- of global slack in load instructions. We also observed from the cache line point of view to understand
- the distribution of global slack of accesses made to given cache lines. We employed the Tejas architectural
- simulator for our studies (the detailed experimental methodology is given in Section~\ref{sec:cash_eval}).}}
-\colorbox{yellow}{%
-	\parbox{\dimexpr\linewidth-2\fboxsep}{We marked the criticality for every instruction using the slack-based methodology described in the Field's model (see Section~\ref{sec:study_fields} for a detailed discussion). 
-As per the model, the dynamic execution of the program is represented as a directed dependence graph, where each instruction is modeled using three nodes which correspond
-to decode, execute and commit events. Graph edges represent pipeline ordering constraints, data dependencies, cache access latencies as observed at run time and other 
-microarchitectural constraints like decode width, commit width, reorder buffer capacity and branch mispredictions.
-Once the graph is constructed for a window (size equal to thrice the size of reorder buffer) of recently committed instructions, we computed 
-the as-soon-as-possible (ASAP) and as-late-as-possible (ALAP) schedules for every node.
-The difference between the ALAP and ASAP schedules of an instruction's execute node gave us the node's global slack. 
-}
-}
+We studied the SPEC2017 benchmark suite to understand the distribution of
+global slack in load instructions. We also observed from the cache line point
+of view to understand the distribution of global slack of accesses made to
+given cache lines. We employed the Tejas architectural simulator for our
+studies (the detailed experimental methodology is given in
+Section~\ref{sec:cash_eval}).  We marked the criticality for every instruction
+using the slack-based methodology described in the Field's model (see
+Section~\ref{sec:study_fields} for a detailed discussion).  As per the model,
+the dynamic execution of the program is represented as a directed dependence
+graph, where each instruction is modeled using three nodes which correspond to
+decode, execute and commit events. Graph edges represent pipeline ordering
+constraints, data dependencies, cache access latencies as observed at run time
+and other microarchitectural constraints like decode width, commit width,
+reorder buffer capacity and branch mispredictions.  Once the graph is
+constructed for a window (size equal to thrice the size of reorder buffer) of
+recently committed instructions, we computed the as-soon-as-possible (ASAP) and
+as-late-as-possible (ALAP) schedules for every node.  The difference between
+the ALAP and ASAP schedules of an instruction's execute node gave us the node's
+global slack. 
+
 
 Figure~\ref{fig:cash_load_instruction_criticality_distribution} shows the percentage
 of \texttt{load} instructions in each benchmark that have a global slack greater

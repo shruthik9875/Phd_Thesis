@@ -20,12 +20,6 @@ Section~\ref{sec:cash_related}): (i) reads and writes take longer as compared to
 traditional Static RAM (SRAM) cells (with writes taking longer than reads), and
 (ii) writes consume more dynamic energy as compared to SRAM cells.
 
-\pdfcomment{The architectural and conceptual novelty of the proposed design should be more clearly
-articulated. In its current form, the proposal appears to be heavily based on existing work,
-and the specific contributions beyond prior approaches need to be highlighted.}
-
-\colorbox{cyan}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{
 There are broadly two prominent approaches to overcoming these limitations.
 The first is to employ reduced retention STTRAM caches which require
 complex refresh mechanisms, but provide for lower access latency and
@@ -50,7 +44,7 @@ critical \texttt{load} instructions -- delaying these \texttt{load}
 instructions will increase the execution time of the application, and (ii) the
 high latency, low energy consuming, STTRAM-based $P_1$ partition will be used
 to hold cache lines that are likely to be accessed by delay-tolerant
-\texttt{load} instructions.}}
+\texttt{load} instructions.
 
 Our characterization of the SPEC CPU2017 (elaborated in
 Section~\ref{sec:cash_characterization}) shows that the number of \texttt{load}

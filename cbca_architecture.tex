@@ -51,11 +51,6 @@ augmentations to a base state-of-the-art high performance out-of-order
 processor core. We assume a base Intel Tigerlake microarchitecture, which has a
 single scheduler design and a single reservation station denoted by P-RS.
 
-\pdfcomment{Section 4.5.1 provides the number of read and write ports for the
-register files. These numbers should be compared with those of standard
-processors employing multicluster organizations to better position the proposed
-design with respect to the state of the art.}
-
 As mentioned earlier, in addition to the primary pipe, we have an additional
 pipe called the I-Pipe. It consists of a simple in-order queue I-Q, and a
 reservation station I-RS. The combined size of the I-Q and the I-RS is much
@@ -68,15 +63,15 @@ determined solely by the issue width of the primary pipe (I-Pipe). The number
 of read ports in the P-PRF (I-PRF) is determined by the issue width of the
 primary pipe (I-Pipe), along with one additional read port to serve requests
 from the other cluster. The number of read ports in the P-RS (I-RS) is
-determined solely by the issue width of the primary pipe (I-Pipe) \textcolor{yellow}
-{(just as the case with a state-of-the-art multi-cluster design)}. The number
+determined solely by the issue width of the primary pipe (I-Pipe)
+(just as the case with a state-of-the-art multi-cluster design). The number
 of write ports in the P-RS (I-RS) is one more than the issue width of the
 primary pipe (I-Pipe).  The additional write port is to receive values from the
-inter-cluster IPipe-to-Primary Bypass (Primary-to-IPipe Bypass) \textcolor{yellow}
-{(in contrast, the cumulative number of write ports across all register files
+inter-cluster IPipe-to-Primary Bypass (Primary-to-IPipe Bypass)
+(in contrast, the cumulative number of write ports across all register files
 in a state-of-the-art multi-cluster design is usually equal to the cumulative
-issue width across all register files when register write specialization is
-employed~\cite{revisitingsuperscalarthesis})}.
+issue width when register write specialization is
+employed~\cite{revisitingsuperscalarthesis}).
 	The number of
 read and write ports in the I-Q is determined solely by the issue width of the
 I-Pipe. Each pipe has its own set of functional units.  The I-Pipe does not
@@ -116,11 +111,8 @@ analogous structure.
 \end{figure}
 \end{comment}
 
-\pdfcomment{A detailed diagram of the ITE is required for better understanding, as the current
-explanation is entirely textual. A diagram for the RTE would also be helpful.}
-
 The {\em Inconsequential Tagging Engine} (ITE) contains of a table named
-``Inconsequentiality Table'' (IT) \textcolor{yellow}{(see Figure~\ref{fig:ITE_structure})}. 
+``Inconsequentiality Table'' (IT) (see Figure~\ref{fig:ITE_structure}). 
 It has 2304 entries, with each entry
 corresponding to a micro-op in the Micro-op cache (maximum of $2304$ micro-ops
 in Tigerlake's Micro-op cache). It is accessed through simple, direct indexing
@@ -140,7 +132,7 @@ idea simple.
 Each entry in the Register Alias Table (RAT) is augmented with a field 
 $latestProducerIdx$ ($9$ bits) that points to the ROB entry that is the latest
 producer of the particular architectural register (if applicable)
-\textcolor{yellow}{(see Figure~\ref{fig:RAT_structure})}.
+(see Figure~\ref{fig:RAT_structure}).
  Each ROB
 entry is augmented
 %\textcolor{yellow}{(see Figure~\ref{fig:ROB_structure})}
@@ -255,12 +247,6 @@ to employ the micro-op as a root.  The particular micro-op is tagged as
 inconsequential in the IT.
 
 \subsubsection{Dependency analysis to identify inconsequential micro-ops}
-\pdfcomment{The analysis of inconsequentiality relies on managing metadata related to prediction
-accuracy and related metrics. Can this analysis be performed online for arbitrary
-applications? Specifically, is it possible to identify inconsequential instructions dynamically at
-run time?}
-\colorbox{green}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{
 We perform a fully online dependency analysis to identify those micro-ops whose
 results are consumed by only inconsequential micro-ops. The analysis progresses
 in an incremental manner where in one iteration, only the immediate parents of
@@ -269,7 +255,7 @@ inconsequential as well. The analysis involves confirming that the OLC of the
 parent does not contain any consequential micro-ops. The approach of
 considering only the immediate parents in one iteration, and then growing the
 set of candidates to consider older ancestors in future iterations, is similar
-to Iterative Backward Dependence Analysis (IBDA)~\cite{carlson2015load}.}}
+to Iterative Backward Dependence Analysis (IBDA)~\cite{carlson2015load}.
 %It
 %bears noting that until this incremental process of identification completes,
 %instructions that contribute solely to the outcome of the root instruction

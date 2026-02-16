@@ -34,16 +34,12 @@ overhead as compared to a traditional SRAM-based L1 cache.
 
 
 
-\pdfcomment{Section 3.4 describes the architecture of the hybrid cache and its associated controller. The
-SHR data structure should be illustrated with a diagram for better clarity. Similarly, a
-diagram explaining the LWB structure is required.}
 %The CASH controller has a Status Holding Register (SHR) that can hold a maximum of sixteen entries.
 
-\colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{The CASH controller has a Status Holding Register (SHR) 
-and a Line Write Buffer (LWB). The internal structure of the SHR and the LWB is shown in Figure~\ref{fig:SHR_LWB}. The SHR can hold maximum of sixteen entries.}}
-
- Each SHR entry corresponds to one ongoing pipeline request. Each entry contains the
+The CASH controller has a Status Holding Register (SHR) and a Line Write Buffer
+(LWB). The internal structure of the SHR and the LWB is shown in
+Figure~\ref{fig:SHR_LWB}. The SHR can hold maximum of sixteen entries.  Each
+SHR entry corresponds to one ongoing pipeline request. Each entry contains the
 following fields: (i) the type of request (read/write/prefetch), (ii) word
 address, (iii) word value (relevant only for stores), (iv) {\tt $P_0$} status
 (waiting for port/searching/miss), and (v) {\tt $P_1$} status.
@@ -67,15 +63,9 @@ policy, while the private L2 cache follows the Write-Back policy.
 
 \textbf{Cache access}: The pipeline waits until there is space in the SHR and
 the LWB before it issues a request to the L1 cache. 
-\pdfcomment{Cache access is performed sequentially, first to the P0 partition and then to the P1 partition.
-Why are these accesses not performed in parallel? Although the latency of L2 and P1
-accesses is overlapped, parallel P0–P1 access may further reduce access latency and should
-be discussed.}
-
-\colorbox{green}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Upon receiving a request
+Upon receiving a request
 from the pipeline, the CASH controller initiates a lookup in both the
-partitions, as well as the LWB.}}  
+partitions, as well as the LWB.
 If the requested data is found in {\tt $P_0$}
 or the LWB, the lookup in {\tt $P_1$} is aborted. If the requested data is not
 present in {\tt $P_0$}, then a request is immediately sent to the L2 cache
@@ -94,16 +84,6 @@ of its high dynamic write energy.  The chosen L1 policies must also not
 unduly increase the number of L2 accesses (including both demand and prefetch)
 as this will again increase the energy consumption since the L2 is a larger
 cache.
-
-\pdfcomment{The cache placement, migration, and replacement policies are well described. However, a
-flowchart illustrating the overall operation and interaction between the various components
-would significantly improve clarity.}
-
-\begin{comment}
-\colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{The Algorithm~\ref{alg:cash_policies} details the placement and migration logic employed in CASH. 
-For a visual summary of the control flow and decision points, refer to Figures \ref {fig:CASH_place} and \ref{fig:CASH_migrate}}}
-\end{comment}
 
 When a line $\mathcal{L}$ arrives from the L2 level, the three predictors --
 Cacheline Criticality Predictor (CCP), Cacheline Deadness Predictor (CDP), and
@@ -206,18 +186,11 @@ there is no place in the LWB, then the placement is not attempted.
 \end{figure}
 \end{comment}
 
-\pdfcomment{The design and explanation of the CCP should be supported by detailed diagrams. While
-cross-referencing earlier chapters is acceptable, this chapter should be self-contained. The
-CCP design is substantial, and Figure 3.3 does not sufficiently capture its complexity. A more
-detailed architectural diagram is recommended.}
-
- \colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{
 \textbf{Design of the predictors}: The CCP's design is inspired by the
 seminal Fields model of criticality~\cite{catch}, discussed at length
 in Section~\ref{sec:study_fields}. We include a brief recap here.
 
-Figure \ref{fig:CCP} illustrates the design and operation of the CCP.}}
+Figure \ref{fig:CCP} illustrates the design and operation of the CCP.
 Whenever an instruction commits, an entry is made in a post-commit buffer. Each entry
 contains information to capture the three nodes -- Dispatch, Execute, and
 Commit -- as described in Section~\ref{sec:study_fields}.  When the buffer is
@@ -237,11 +210,7 @@ and prefetching~\cite{catch, hotandcold}.
 
 The CDP and the CWP are designed as done in APM (see Section~\ref{sec:apm}),
 but with smaller dimensions. 
-\pdfcomment{Existing work (APM) is referenced in the discussion of CDP and CWP. The definitions and
-operation of these mechanisms should be explicitly explained in this chapter, along with
-supporting diagrams.}
-\colorbox{yellow}{%
- \parbox{\dimexpr\linewidth-2\fboxsep}{Figure~\ref{fig:CDP} provides an overview of the design and operational flow of the CDP and CWP.}}
+Figure~\ref{fig:CDP} provides an overview of the design and operational flow of the CDP and CWP.
  
 A pattern simulator unit (32-set, 6-way read, 2-way write) is
 employed to dynamically study the access patterns that the different lines in
