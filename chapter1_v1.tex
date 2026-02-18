@@ -1,0 +1,181 @@
+\chapter{Introduction Revised}
+\label{sec:Introduction}
+Computing demands continue to grow across domains such as data analytics, artificial intelligence, scientific simulation, and cloud applications.
+We see that modern processors must deliver higher performance while remaining energy‑efficient and adaptable to diverse workloads. 
+Traditional approaches like deeper pipelines, aggressive speculation, wider issue widths, complex cache hierarchies, and sophisticated prediction mechanisms
+have been employed so that processor's performance is maximised without exceeding power and area. 
+However these approaches improve instruction throughput,
+reduce pipeline stalls, enable effective usage of execution resources by exploiting instruction level
+parallelism and hiding memory latencies. Although these approaches are effective, they implicitly assume that -  
+\textbf {all instructions contribute equally to performance}.
+In real time, all dynamic instructions present in a program may not influence the overall run time proportionately. There exists 
+a subset of instructions that directly determines how fast the program can progress. Traditional microarchitectures do not prioritize these instructions that matter the most.
+
+With the introduction of "instruction criticality" we can design microarchitectures that 
+can view program to have high-impact (critical) and low-impact (non-critical) instructions.
+By identifying critical instructions at run time and employing execution policies (like prioritizing critical instructions in scheduling queues, 
+selected acceleration of execution units for critical instructions, managing memory hierarchies for critical instructions etc)
+ processors can achieve performance and energy improvements. This, criticality aware 
+perspective offers a promising path towards desigining more efficient microarchitectures. 
+
+\texttt {\em Moving towards efficient microarchitectures using instruction criticality} thus represents a shift from
+uniform designs to impact-guided design. Instead of treating all dynamic instructions equally, we designed microarchitectures which accelerate critical instructions,
+yielding in improved performance, energy efficiency and improved execution responsiveness. 
+
+\section{Motivation} 
+Modern general purpose processors are complex machines.  They are capable of
+executing multiple instructions simultaneously, and further improve performance
+by not adhering to program order.  Various policies govern the functioning of
+the processor such as the steering logic to determine which execution cluster
+an instruction must go to, line replacement policies in the caches, request
+queue management policies at the memory controllers, to name a few. Various
+predictor structures such as the branch predictor and cacheline prefetchers
+also operate to improve performance by leveraging the fact that most modern
+applications exhibit highly repetitive behavior within an application phase.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{figs/intro_criticality.pdf}
+	\caption{A simple example illustrating instructions having varying criticality \label{fig:intro_criticality}}
+%	\vspace{-1cm}
+\end{figure}
+
+All these complexities in the modern processor, coupled with the very nature of
+applications that run on them, lead to the fact that not all dynamic
+instructions are equally important when it comes to determining the overall
+performance of the application's execution on the processor. Let us intuitively
+motivate this idea by considering the simple code snippet in
+Figure~\ref{fig:intro_criticality}(a) ({\tt r1} is the destination register in
+{\tt i0}), and the corresponding schedule of execution in
+Figure~\ref{fig:intro_criticality}(b).  Intuitively, one may discern that
+instruction $i1$ plays a large role in determining the overall performance.
+Accelerating it somehow can help us achieve a shorter runtime. For example, a
+processor architect may choose to implement a Value Predictor that aims to
+guess the result of dynamic instructions with {\tt PC}$=0x04$, such that
+dynamic instructions with {\tt PC}$=0x0c$ and subsequent instructions may begin
+execution sooner. Importantly, the Value Predictor may focus only on {\tt
+PC}$=0x04$, and not the other three static instructions, because the reward
+from predicting the latter's result values is not very high. Thus, the
+predictor can function in a focused manner and suffer less from noise.
+
+A processor architect targetting energy-efficient devices may choose a
+different approach. For example, since instances of {\tt PC}$=0x08$ are not very
+important in terms of overall performance, such instructions may be steered to
+execute on a low-power, less performant, functional unit. The overall
+performance remains unchanged, but the overall energy consumption is reduced.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.65\textwidth]{figs/intro_criticality_2.pdf}
+	\caption{Another simple example illustrating instructions having varying criticality \label{fig:intro_criticality_2}}
+%	\vspace{-1cm}
+\end{figure}
+
+Let us consider another example, described in
+Figure~\ref{fig:intro_criticality_2}. Suppose a dynamic instance of $i1$ hits
+in the level 2 (L2) cache, while the corresponding instance of $i2$ hits in the
+L3 cache. Thus, this code snippet would take $46$ cycles to complete. Now,
+suppose the processor architect has included a criticality-guided cacheline
+prefetcher in the design. This module ascertains that instances of $i2$ are
+critical, and attempts to prefetch the accessed line(s) to the L1 before the
+demand request from the pipeline. This brings down the overall runtime of (a
+future instance of) the snippet to $14$ cycles. If the prefetcher were not
+guided by criticality, and functioned the same way for all load instructions,
+then the overall performance may drop because of two reasons: (i) the
+prefetched line corresponding to a non-critical load will likely not be
+beneficial to performance, but the risk of the prefetched line causing cache
+pollution remains the same, and (ii) the prefetcher's training suffers less
+noise as it is trained only for critical load instructions.
+
+Studies show that a large number of the dynamic instructions in modern
+workloads are not very ``{\em critical}'', that is, they are not very important
+when it comes to determining the overall
+performance~\cite{fields2002slack,catch}.  This has motivated researchers to
+propose methods to improve a processor's efficiency by defining policies and
+optimizations that are guided by the notion of instruction criticality.
+
+
+\section{Thesis Objectives}
+The main goal of this thesis of this thesis is to investigate how instruction criticality can be systematically exploited to design more efficient processor microarchitectures. 
+To accomplish this, the thesis pursues the following specific objectives:
+\begin{itemize}
+\item Develop a foundational understanding of instruction criticality by classifying and experimentally evaluating different models.
+\item To design microarchitectural optimizations guided by instruction criticality.
+\item To evaluate the impact of criticality guided designs on performance, energy consumption and area.
+\end{itemize}
+
+
+\section{Key contributions of the thesis}
+This thesis explores various facets of this idea of {\em
+Instruction Criticality}. We look into both the efficient computing of
+instruction criticality at runtime, as well as employing of instruction
+criticality to guide novel microarchitectures. The following contributions are made in this thesis.
+
+\begin{enumerate}
+\item When it comes to computing instruction criticality, there are many models proposed in the literature,
+which we survey  and present a novel classification of them. We
+compare the various studied models on the basis of their effectiveness in
+guiding a ``Cache Hit Conversion'' experiment, and through this demonstrate how
+such comparison experiments may be constructed for other processor policies or
+optimizations.  We study our findings and use our learning to devise a
+structured methodology to synthesize candidate criticality models of the class
+found to be most effective. This will help a researcher navigate the vast
+design space of this class of criticality models.
+
+\item We then employed instruction criticality in the design of a
+novel hybrid L1 cache. Spin Torque Transfer Random Access Memory (STTRAM) is a
+promising memory technology that has the desirable properties of low area and
+low leakage energy consumption. This should enable us to realize large L1
+caches, which is expected to result in higher L1 hit rate and increased overall
+performance. However, STTRAM-based caches have the caveats of larger access
+time and larger energy consumption for write operations, as compared to caches
+made of the conventional Static RAM (SRAM). We present our design of a hybrid
+L1 cache, that contains an SRAM partition and an STTRAM partition, with the
+overall capacity being higher than that of the baseline SRAM-based L1 cache,
+while keeping the overall area of the two partitions and the cache control
+logic lesser than the area of the baseline L1 cache. We employ instruction
+criticality to guide the policies governing this hybrid cache, which enables
+us to reap the benefits of the STTRAM array, while masking its deficiencies.
+Our design achieves a $6.1\%$ increase in performance.
+
+\item Next, we proposed the idea of instruction consequentiality.
+Inconsequential instructions are non-critical instructions with the property
+that the result of their execution has no effect on the microarchitectural
+state. As an example, a correctly predicted branch is an inconsequential
+instruction -- executing it in the pipeline serves no purpose other than to
+check if the branch predictor predicted correctly.  Such inconsequential
+instructions are non-critical as their time of execution has little impact on
+the overall runtime of the workload -- hastening or delaying their execution
+completion does not impact performance.  We employ this idea of
+consequentiality to design an efficient multi-clustered processor architecture.
+Traditionally, multi-clustered architectures suffer from low performance due to
+time-consuming inter-cluster result forwarding.  We show that the performance
+impact due to this unavoidable delay can be almost completely removed by basing
+our clustering on consequentiality.  Our design occupies less
+area ($42\%$ reduction in the execution clusters) and consumes less power
+($18.5\%$) than a single-cluster architecture that is similarly provisioned.
+\end{enumerate}
+
+\section{Organization of the thesis}
+\begin{enumerate}
+\item \textbf{Comprehensive study of instruction criticality - Chapter~\ref{sec:study}:}
+A detailed survey and classification of existing instruction criticality models is performed.
+A method to synthesize candidate instruction criticality model is proposed.
+
+\item \textbf{Design of a Hybrid L1 cache architecture - Chapter~\ref{sec:cash}:}
+A novel hybrid L1 data cache combining SRAM and STTRAM technologies, guided by instruction
+criticality is presented. 
+
+\item \textbf{Design of a multiclustered architecture - Chapter~\ref{sec:cbca} :} 
+The concept of instruction inconsequentiality is introduced and design of a multi-cluster architecture
+using instruction insconsequentiality is showed.
+
+\end{enumerate}
+
+
+
+
+
+
+
+

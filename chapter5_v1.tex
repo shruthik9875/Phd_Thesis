@@ -1,0 +1,55 @@
+\chapter{Conclusion Revised}
+\label{sec:conclusion}
+
+In this thesis, we examined how instruction criticality can help us in designing more efficient microarchitectures. 
+We found out that modern processors execute a vast number of instructions whose impact on performance is highly uneven. Recognizing and leveraging this heterogeneity enabled us to design efficient microarchitectures. 
+We began the thesis by evaluating a range of criticality models and demonstrated that the choice of a model directly influences the effectiveness of any criticality‑guided policy. 
+Through a systematic experimentation and carefully derived comparison metrics, we inferred that slack‑based models had superior predictive capability when compared to to other models. 
+We then came up with a structured procedure for synthesizing models within this class.
+A major contribution of the thesis lies in Chapter~\ref{sec:cash} and Chapter~\ref{sec:cbca} 
+They illustrate how instruction criticality can be used to guide design choices at different levels of the processor.
+
+Chapter~\ref{sec:cash} focused on the memory subsystem, where we designed and evaluated a hybrid SRAM/STT‑RAM L1 cache which 
+employed instruction criticality to determine in which partition a cacheline
+must be placed. The criticality-based approach helped us reap the benefits from
+the large density and low leakage energy of STTRAM based caches, while
+circumventing their latency issues. 
+Chapter~\ref{sec:cbca} broadened the scope by applying the notion of consequentiality to instruction steering in multi‑cluster pipelines.
+The consequentiality based approach helped us reap the
+benefits of lower area and power requirements of multi-cluster pipelines, while
+circumventing the latency and other issues associated with inter-cluster
+forwarding.
+
+The results across the chapters helped us converge on a key finding-
+a significant fraction of instructions are non‑critical and architectural approaches 
+that recognize this imbalance can help us in achieving meaningful improvements in performance, energy efficiency, or both. 
+Thus the work presented in this thesis meets all the objectives defined in Chapter~\ref{sec:Introduction}, 
+starting from the analysis and construction of criticality models to the development of criticality‑guided memory and execution policies.
+
+\section{Future Directions}
+Given our findings that a large number of instructions are non-critical to
+performance, we believe that much work can be done in the following respects.
+\begin{enumerate}
+\item Broader Integration of Criticality into Microarchitectural Policies:
+Modern processors are complex, and are governed by numerous policies. These policies
+are immediate candidates for a criticality-oriented revisit. 
+\item Improving Runtime Criticality Estimation:
+The accuracy of criticality estimation at runtime can be improved, and the cost of
+estimation can be reduced. For example, an accurate implementation of the
+Fields Model may not always be necessary, and a context-specific approximation
+may be more economical, and possibly even more effective. 
+\item Extending Criticality Concepts to Other Compute processors:
+The concept of criticality in other processor models like Graphics Processing Units (GPUs)
+and other programmable accelerators can be explored. These accelerators may be
+simpler, and it may be easier to develop accurate and economical criticality
+models for them.
+\item Reconsidering Architectural Design from a Criticality‑First Perspective:
+As a morefar-sighted goal, the design of the entire architecture may be revisited,
+keeping instruction criticality in mind. For example, our multi-clustered
+pipeline proposal changed the architecture more fundamentally.
+\end{enumerate}
+
+
+This thesis provides a logical framework and concrete design demonstrations that 
+collectively prove - instruction criticality as a guiding principle for efficient microarchitectures.
+ We hope that this work serves as a foundation guide for further research into impact‑guided processor design.
