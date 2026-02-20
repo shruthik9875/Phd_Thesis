@@ -1,4 +1,6 @@
-\chapter{Introduction}
+\chapter{Introduction Revised}
+\label{sec:Introduction}
+
 Modern general purpose processors are complex machines.  They are capable of
 executing multiple instructions simultaneously, and further improve performance
 by not adhering to program order.  Various policies govern the functioning of
@@ -19,7 +21,22 @@ applications exhibit highly repetitive behavior within an application phase.
 All these complexities in the modern processor, coupled with the very nature of
 applications that run on them, lead to the fact that not all dynamic
 instructions are equally important when it comes to determining the overall
-performance of the application's execution on the processor. Let us intuitively
+performance of the application's execution on the processor. This leads us to the
+notion of ``{\em Instruction Criticality}'', which motivates us to design
+microarchitectures that view workloads as having dynamic instructions of
+heterogeneous criticality or contribution to performance, and employ architectural
+policies that exploit this criticality information to maximize efficiency --
+either increase performance or reduce power (and area and cost) or both.
+
+\texttt {\em Moving towards efficient microarchitectures using instruction
+criticality} thus represents a shift from uniform designs to criticality-guided
+(performance-impact-guided) design. Instead of treating all dynamic
+instructions equally, we may design microarchitectures which accelerate
+critical instructions or decelerate non-critical instructions, yielding in
+improved performance, energy efficiency, and/ or improved execution
+responsiveness. 
+
+Let us intuitively
 motivate this idea by considering the simple code snippet in
 Figure~\ref{fig:intro_criticality}(a) ({\tt r1} is the destination register in
 {\tt i0}), and the corresponding schedule of execution in
@@ -62,6 +79,7 @@ prefetched line corresponding to a non-critical load will likely not be
 beneficial to performance, but the risk of the prefetched line causing cache
 pollution remains the same, and (ii) the prefetcher's training suffers less
 noise as it is trained only for critical load instructions.
+
 Studies show that a large number of the dynamic instructions in modern
 workloads are not very ``{\em critical}'', that is, they are not very important
 when it comes to determining the overall
@@ -69,53 +87,74 @@ performance~\cite{fields2002slack,catch}.  This has motivated researchers to
 propose methods to improve a processor's efficiency by defining policies and
 optimizations that are guided by the notion of instruction criticality.
 
-\textcolor{blue}{This thesis explores various facets of this idea of {\em
-Instruction Criticality}. We look into both the efficient computing of
-instruction criticality at runtime, as well as employing of instruction
-criticality to guide novel microarchitectures. When it comes to computing
-instruction criticality, there are many models proposed in the literature,
-which we survey and classify in Chapter~\ref{sec:study}. We found that there is no
-straightforward way to compare the efficacies of instruction criticality models (in
-contrast with branch prediction, for example, where the efficacy of a
-predictor is intuitively its accuracy). This led us to propose a methodology
-to compare the efficacy of models, which we convince can only be done
-in the context of a given architectural optimization that is guided
-by the instruction criticality models. Based on this comparison methodology,
-we compare the various models in the literature, and} use our learning to devise a
-structured methodology to synthesize new candidate criticality models of the class
-found to be most effective. This will help a researcher navigate the vast
-design space of this class of criticality models.
 
-\textcolor{blue}{We then turn to proposing novel microarchitectural optimizations based on
-instruction criticality.} In Chapter~\ref{sec:cash}, we employ instruction criticality in the design of a
-novel hybrid L1 cache. Spin Torque Transfer Random Access Memory (STTRAM) is a
-promising memory technology that has the desirable properties of low area and
-low leakage energy consumption. This should enable us to realize large L1
-caches, which is expected to result in higher L1 hit rate and increased overall
-performance. However, STTRAM-based caches have the caveats of larger access
-time and larger energy consumption for write operations, as compared to caches
-made of the conventional Static RAM (SRAM). We present our design of a hybrid
-L1 cache, that contains an SRAM partition and an STTRAM partition, with the
-overall capacity being higher than that of the baseline SRAM-based L1 cache,
-while keeping the overall area of the two partitions and the cache control
-logic lesser than the area of the baseline L1 cache. We employ instruction
-criticality to guide the policies governing this hybrid cache, which enables
-us to reap the benefits of the STTRAM array, while masking its deficiencies.
-Our design achieves a $6.1\%$ increase in performance.
+\section{Key contributions of the thesis}
+This thesis explores various facets of this idea of Instruction Criticality. We
+look into both the efficient computing of instruction criticality at runtime,
+as well as employing of instruction criticality to guide novel
+microarchitectures. The following contributions are made in this thesis.
 
-In Chapter~\ref{sec:cbca}, we propose the idea of instruction consequentiality.
-Inconsequential instructions are non-critical instructions with the property
-that the result of their execution has no effect on the microarchitectural
-state. As an example, a correctly predicted branch is an inconsequential
-instruction -- executing it in the pipeline serves no purpose other than to
-check if the branch predictor predicted correctly.  Such inconsequential
-instructions are non-critical as their time of execution has little impact on
-the overall runtime of the workload -- hastening or delaying their execution
-completion does not impact performance.  We employ this idea of
-consequentiality to design an efficient multi-clustered processor architecture.
-Traditionally, multi-clustered architectures suffer from low performance due to
-time-consuming inter-cluster result forwarding.  We show that the performance
-impact due to this unavoidable delay can be almost completely removed by basing
-our clustering on consequentiality.  Our design occupies less
-area ($42\%$ reduction in the execution clusters) and consumes less power
-($18.5\%$) than a single-cluster architecture that is similarly provisioned.
+\begin{enumerate}
+\item When it comes to computing instruction criticality, there are many models
+	proposed in the literature, which we survey and classify in
+		Chapter~\ref{sec:study}. We found that there is no
+		straightforward way to compare the efficacies of instruction
+		criticality models (in contrast with branch prediction, for
+		example, where the efficacy of a predictor is intuitively its
+		accuracy). This led us to propose a methodology to compare the
+		efficacy of models, which we convince can only be done in the
+		context of a given architectural optimization that is guided by
+		the instruction criticality models. Based on this comparison
+		methodology, we compare the various models in the literature,
+		and use our learning to devise a structured methodology to
+		synthesize new candidate criticality models of the class found
+		to be most effective. This will help a researcher navigate the
+		vast design space of this class of criticality models.
+
+\item We then turn to proposing novel microarchitectural optimizations based on
+	instruction criticality. In Chapter~\ref{sec:cash}, we employ
+		instruction criticality in the design of a novel hybrid L1
+		cache. Spin Torque Transfer Random Access Memory (STTRAM) is a
+		promising memory technology that has the desirable properties
+		of low area and low leakage energy consumption. This should
+		enable us to realize large L1 caches, which is expected to
+		result in higher L1 hit rate and increased overall performance.
+		However, STTRAM-based caches have the caveats of larger access
+		time and larger energy consumption for write operations, as
+		compared to caches made of the conventional Static RAM (SRAM).
+		We present our design of a hybrid L1 cache, that contains an
+		SRAM partition and an STTRAM partition, with the overall
+		capacity being higher than that of the baseline SRAM-based L1
+		cache, while keeping the overall area of the two partitions and
+		the cache control logic lesser than the area of the baseline L1
+		cache. We employ instruction criticality to guide the policies
+		governing this hybrid cache, which enables us to reap the
+		benefits of the STTRAM array, while masking its deficiencies.
+		Our design achieves a $6.1\%$ increase in performance.
+
+\item In Chapter~\ref{sec:cbca}, we propose the idea of instruction
+	consequentiality.  Inconsequential instructions are non-critical
+		instructions with the property that the result of their
+		execution has no effect on the microarchitectural state. As an
+		example, a correctly predicted branch is an inconsequential
+		instruction -- executing it in the pipeline serves no purpose
+		other than to check if the branch predictor predicted
+		correctly.  Such inconsequential instructions are non-critical
+		as their time of execution has little impact on the overall
+		runtime of the workload -- hastening or delaying their
+		execution completion does not impact performance.  We employ
+		this idea of consequentiality to design an efficient
+		multi-clustered processor architecture.  Traditionally,
+		multi-clustered architectures suffer from low performance due
+		to time-consuming inter-cluster result forwarding.  We show
+		that the performance impact due to this unavoidable delay can
+		be almost completely removed by basing our clustering on
+		consequentiality.  Our design occupies less area ($42\%$
+		reduction in the execution clusters) and consumes less power
+		($18.5\%$) than a single-cluster architecture that is similarly
+		provisioned.
+\end{enumerate}
+
+
+
+
