@@ -45,10 +45,10 @@
 \end{table}
 
 We used the Tejas architectural simulator~\cite{tejas} to evaluate our
-proposal.  We considered the Intel Tiger Lake~\cite{spectre, tigerlake} as our
+proposal. We considered Intel Tiger Lake~\cite{spectre, tigerlake} as our
 base architecture. Table~\ref{tab:cbca_sim_params_base} gives the details of the
 simulation parameters of the base processor. We implemented stride and stream
-prefetchers into all caches. We integrated the publicly available TAGE-SC-L
+prefetchers in all caches. We integrated the publicly available TAGE-SC-L
 implementation~\cite{tage_sc_l}.  We conducted studies on the basis of
 performance, area, and power. We focus on the area and power consumed by the
 Reservation Stations, Register Files, Result Buses, and the ITE.  We used
@@ -57,7 +57,7 @@ McPAT~\cite{li2009mcpat} version 1.3 for power estimation.
 We simulated 19 out of the 23 benchmarks of the SPEC2017 benchmark
 suite~\cite{spec2017} ($ref$ input) and 5 out of the 6 benchmarks of
 GAPBS~\cite{gaps} ($road$ input). We determined the representative portion of
-each benchmark of both the suites using
+each benchmark of both suites using
 SimPoint~\cite{sherwood2002automatically} and simulated 100 million
 instructions from it.
 
@@ -72,7 +72,7 @@ performing iso-resource experiments -- the combined issue width of the primary
 cluster and the I-Pipe is equal to that of the base system, that is, $10$. We
 have considered four different values of the I-Pipe issue width: $1$, $2$, $3$,
 and $4$, with the corresponding primary cluster issue widths set to $9$, $8$,
-$7$, and $6$. The number of functional units (FU's) of each type $x$ in a
+$7$ and $6$. The number of functional units (FU's) of each type $x$ in a
 cluster is equal to $\left \lceil { \frac {issue \; width \; of \; cluster}
 {issue \; width \; of \; base \; system } } \right \rceil \times ($number of
 FU's of type $x$ in the base system$)$. We have considered three different
@@ -96,19 +96,19 @@ belong to the first sub-class in Section~\ref{sec:cbca_related_backend}). We eva
 two-cluster architectures and study three steering
 policies~\cite{fields2002slack}:
 \begin{itemize}
-	\item {\tt LoadBalance}: In this approach, a dynamic
+	\item {\tt Load-balance}: In this approach, a dynamic
 		micro-op is steered to the cluster that has a larger number
 		of free reservation station entries.
-	\item {\tt RegDependence}: In this approach, a dynamic
+	\item {\tt Reg-dependence}: In this approach, a dynamic
 		micro-op is steered to the cluster that will produce most of
 		its unavailable operands. If all operands are available, then
-		the {\tt LoadBalance} policy is followed.
+		the {\tt load balance} policy is followed.
 	\item {\tt Criticality}: In this approach, if the dynamic
 		micro-op being steered is critical (global slack
 		$=0$~\cite{fields2002slack}), then it is steered to that
 		cluster that produces at least one of its unavailable and
 		critical operands. If it is not critical, then the {\tt
-		LoadBalance} policy is followed.
+		Load-balance} policy is followed.
 \end{itemize}
 We again consider iso-resource configurations where the combined issue widths
 of the two execution clusters is equal to $10$. We set the sizes of the
@@ -156,13 +156,13 @@ The area occupied in {\tt CbCA} is $42\%$ lower than in the base architecture
 (see Figure~\ref{fig:cbca_mc_cbca_area}). The major contributor towards the area in
 the base processor is the register file ($77.8\%$), followed by the reservation
 station ($16.5\%$). The area occupied by the register files is reduced by
-$49.2\%$ in {\tt CbCA}, and that by the primary reservation station by
+$49.2\%$ in {\tt CbCA}, and that of the primary reservation station by
 $64\%$. There are two register files in {\tt CbCA}: P-PRF and I-PRF, as well
 as two pipes that together have three structures: P-RS, I-Q, and I-RS. The area
 of a structure is linearly proportional to the number of entries (since the
 size of each entry does not vary among the different design points, we do not
 discuss it) and quadratically proportional to the number of ports. Therefore,
-though the cumulative number of entries (in both the register files and the
+although the cumulative number of entries (in both the register files and the
 different pipe structures) in {\tt CbCA} is greater than in the base processor,
 the number of ports in each structure is lower. This leads to a net reduction
 in the area occupied. The area consumed by the result buses in {\tt CbCA} (2
@@ -175,7 +175,7 @@ effect is a significant area reduction in {\tt CbCA}.
 {\bf Power study}:
 The power consumed in {\tt CbCA} is $18.5\%$ lower than in the base
 architecture in the SPEC CPU2017 suite and $13.7\%$ lower in the GAPBS suite
-(see Figure~\ref{fig:cbca_bestED2P}). The major contributor towards the power in the
+(see Figure~\ref{fig:cbca_bestED2P}). The major contributor to the power in the
 base processor (see Figure~\ref{fig:cbca_mc_cbca_power}, plotted for the SPEC
 CPU2017 suite) is the result bus ($66.8\%$), followed by the register file
 ($20.1\%$) and the reservation station ($12.6\%$). In {\tt CbCA}, the power
@@ -187,14 +187,14 @@ now operate on smaller structures (P-RS and I-RS) and so cumulatively consume
 lesser power than the base case, and the inter-cluster buses are narrow (one
 result per cycle), making them power efficient. Also, the majority of the
 traffic is intra-cluster, significantly reducing the dynamic component of the
-inter-cluster power. The power consumed by the ITE is low. The per-benchmark
-power consumption is indicated in Figure~\ref{fig:cbca_bestED2P}.  The maximum power
+inter-cluster power. The power consumed by the ITE is low. The 
+power consumption per-benchmark is indicated in Figure~\ref{fig:cbca_bestED2P}.  The maximum power
 savings seen is $28.9\%$ in the {\tt namd} benchmark.
 
 %TODO is there any pattern in the power consumed and the nature of the benchmark
 
 {\bf Performance study}:
-{\tt CbCA} achives an average performance improvement of $5.15\%$ in the SPEC
+{\tt CbCA} achieves an average performance improvement of $5.15\%$ in the SPEC
 CPU2017 suite, and $10.22\%$ in the GAPBS suite, as seen in
 Figure~\ref{fig:cbca_bestED2P}. The general trend is that benchmarks with a good
 number of inconsequential micro-ops (refer
@@ -202,19 +202,19 @@ Figure~\ref{fig:cbca_inconsequential_instruction_distribution}) display a
 significant improvement in performance. These include benchmarks like {\tt
 xalancbmk} which displays a performance improvement of $42.5\%$. It has $57\%$
 of its dynamic micro-ops as inconsequential ones.  $32.4\%$ of the micro-ops
-were steered to the I-Pipe, and the rest of the inconseqeuntial micro-ops were
-steered to the primary pipe as the I-Pipe was found to be full at the time.
+were steered to the I-Pipe, and the rest of the inconsequential micro-ops were
+steered to the primary pipe because the I-Pipe was full at the time.
 This phenomenon of the I-Pipe limiting the achievable performance was seen in
 only a few other benchmarks: {\tt blender}, {\tt bfs}, and {\tt cc}. The
 proposed I-Pipe design is found to be adequate for all other benchmarks. We
 study this further by considering the Perfect I-Pipe design in
 Section~\ref{sec:cbca_designspace}.
 
-Other benchmarks that show a good performance uplift include {\tt exchange2}
-($7.3\%$ performance uplift, $23.2\%$ micro-ops steered to I-Pipe), {\tt
+Other benchmarks that show a good performance boost include {\tt exchange2}
+($7.3\%$ performance boost, $23.2\%$ micro-ops steered to I-Pipe), {\tt
 blender} ($6.4\%$, $28.5\%$), {\tt bfs} ($19.1\%$, $38.4\%$), {\tt bc}
-($16.9\%$, $9.2\%$), {\tt cc} ($17\%$, $44.5\%$). There are two major reasons
-for the performance uplift. Firstly, the steering of inconsequential micro-ops
+($16.9\%$, $9.2\%$), {\tt cc} ($17\%$, $44.5\%$). There are two main reasons
+for the performance increase. Firstly, the steering of inconsequential micro-ops
 to the I-Pipe results in the overall performance being largely dependent on the
 nature of the consequential micro-ops -- their memory access pattern, the
 amount of Instruction Level Parallelism (ILP) available among them, and so
@@ -222,7 +222,7 @@ forth, and less dependent on the inconsequential micro-ops and their
 interference. Secondly, since the effective number of physical registers is
 larger in {\tt CbCA}, some benchmarks face fewer rename stalls.
 
-In some benchmarks, the number of inconsequential micro-ops are quite less.
+In some benchmarks, the number of inconsequential micro-ops is quite less.
 For example, in {\tt cactuBSSN}, only $1.2\%$ micro-ops are inconsequential.
 This results in a modest performance improvement of $1.9\%$.
 \begin{comment}
@@ -237,14 +237,14 @@ primary pipe, leading to better performance.
 \end{comment}
 In some other benchmarks, we notice that even though the number of
 inconsequential micro-ops is quite high, the performance uplift is meagre.  For
-example, in {\tt wrf}, the performance uplift seen is only $1.5\%$, even though
+example, in {\tt wrf}, the observed performance increase is only $1.5\%$, even though
 $18.8\%$ of the micro-ops are inconsequential.  Similar trends are seen in {\tt
 cam4} ($1.1\%$, $13.6\%$), and {\tt sssp} ($-0.7\%$, $26.6\%$). Upon closer
 study, we find that one of the reasons for this is the slow progress made by
 the inconsequential micro-ops in the I-Pipe.  The smaller I-RS uncovers a
 limited amount of ILP, the power efficient PI-Bypass passes results at a slow
 rate from the primary pipe to the I-Pipe, and the I-Pipe has fewer functional
-units.  As a result of this slow progress, the ROB is often found full and the
+units.  As a result of this slow progress, the ROB is often found to be full and the
 addition of new micro-ops is delayed. Inconsequential loads that are slowed
 down lead to longer occupancy in the LSQ. On many occasions, an inconsequential
 micro-op waiting to complete execution is found at the head of the ROB. A
@@ -302,17 +302,17 @@ I-Pipe width $>$: $<9,1>$, $<8,2>$, $<7,3>$, $<6,4>$, and $<5,5>$.  We keep
 the P-RS size fixed at $120$, I-Q size at $64$, and I-RS size at $32$. 
 
 %{\bf Area and power studies}:
-The variance in the area and power consumed across the different width
+The variance in area and power consumed across the different width
 combinations is described in Figures~\ref{fig:cbca_iw_mc_cbca_area}
 and~\ref{fig:cbca_iw_mc_cbca_power} (numbers relative to the base processor; plotted
-for the SPEC CPU2017 suite) respectively. As discussed earlier, the area and
+for the SPEC CPU2017 suite), respectively. As discussed earlier, the area and
 power consumed by the major structures scales quadratically with the number of
 ports. The number of ports scales linearly with the issue width. As a result,
 as the width of the primary pipe decreases, the net reduction in area and power
 consumed increases.
 
 %{\bf Performance study}:
-The variance in the performance across the different width combinations is
+The variance in performance in the different width combinations is
 described in Figure~\ref{fig:cbca_iw_mc_cbca_perf} (performance relative to the base
 processor; plotted for the SPEC CPU2017 suite). {\tt CbCA}'s performance across
 $<6,4>$, $<7,3>$, and $<8,2>$ varies only slightly. However, the performance
@@ -322,14 +322,14 @@ performance also drops at $<5,5>$ to $4\%$ because now the primary pipe forms a
 bottleneck, as compared to the base processor. To get a holistic view of the
 design space, we also look at the efficacy of augmenting a 10-wide primary pipe
 with a 4-wide I-Pipe ($<10,4>$), as well as a processor that only has a 4-wide
-I-Pipe that executes all the instructions ($<0,4>$).  In the $<10,4>$ case,
-where the conseqeuntial instructions get to utilize the entire capability of
+I-Pipe that executes all instructions ($<0,4>$).  In the $<10,4>$ case,
+where the consequential instructions get to utilize the entire capability of
 the baseline back-end without any interference from inconsequential
 instructions, the performance improvement increases to $5.9\%$.  In the $<0,4>$
 case, where all instructions are executed in the simple I-Pipe, we see a
 performance loss of $17.6\%$. We also compare against a version of the {\tt
 CbCA} with a perfect I-Pipe. The maximum performance gain observed is $8.8\%$.
-This isn't vastly higher than the performance observed in the realistic
+This is not much higher than the performance observed in the realistic
 variants of {\tt CbCA}.  This indicates that our proposed design of the I-Pipe
 is reasonably capable for most of the benchmarks.
 
@@ -344,21 +344,21 @@ entries. The P-RS is a fairly important contributor to the overall area
 ($10.7\%$ in the design with the best $ED^2$ product), whereas the I-RS and the
 I-Q are relatively small contributors ($3.3\%$ cumulatively). Therefore, when
 the P-RS size is increased from $80$ to $160$, the relative area increases from
-$0.57$ to $0.59$. In line with the area studies, we notive a corresponding
+$0.57$ to $0.59$. In line with area studies, we observe a corresponding
 increase in the relative power consumed from $0.79$ to $0.83$. The variation in
 I-Q and I-RS sizes has a meagre impact on the area and power consumptions.
 
 %{\bf Performance study}:
-A low P-RS of size $80$ is detrimental to performance, and provides an
-average uplift of just $2.8\%$. Increasing the size to $120$ increases the
+A low P-RS of size $80$ is detrimental to performance and provides an
+average increase of just $2.8\%$. Increasing the size to $120$ increases the
 average uplift to $5.15\%$. Increasing the size further to $160$ does not yield
-significant further gains (uplift of $5.4\%$). Having a highly constrained
+significant additional gains (uplift of $5.4\%$). Having a highly constrained
 I-Pipe with a $8$-entry I-RS and $32$-entry I-Q reduces the performance uplift
 to $3.8\%$. For all other ($8$) combinations of I-Q and I-RS sizes studied, the
 uplift varies within a small window of $4.4\%$ to $5.15\%$.
 
 %slack study
-Figure~\ref{fig:cbca_slack_cbca} shows the characterization of the slack of
+Figure~\ref{fig:cbca_slack_cbca} shows the characterization of the lack of
 inconsequential instructions in {\tt CbCA}. The expectation is that
 inconsequential instructions will now have lower slack as they run in a
 performance constrained I-Pipe. Firstly, we discuss the augmentations made to
@@ -369,11 +369,11 @@ destination instructions are executed in different pipes, then we increment the
 edge weight by the inter-cluster delay.  We add new edges from the execute node
 of the $i^{th}$ inconsequential instruction to the execute node of the $j^{th}$
 inconsequential instruction, for all $(j \geq i +$ I-RS $size)$.  This helps us
-capture the constraint imposed by the limited size of the I-RS, which does not
+to capture the constraint imposed by the limited size of the I-RS, which does not
 allow the $j^{th}$ instruction to be added to the I-RS and become a candidate
 for selection until the $i^{th}$ instruction has left the I-RS.  In
 Figure~\ref{fig:cbca_slack_cbca}, it can be seen that with decreasing I-RS size, the
-slacks of the inconsequential instructions reduce. However, the reduction is
+slacks of the inconsequential instructions are reduced. However, the reduction is
 not drastic. This is because in {\tt CbCA}, whenever the I-Pipe starts becoming
 a bottleneck, inconsequential instructions are steered to the primary pipe and
 treated as consequential, until the I-Pipe becomes more available. This plot
@@ -403,9 +403,9 @@ result bus area in the Multi-Cluster designs.
 The power study is illustrated in Figures~\ref{fig:cbca_mc_cbca_power}
 and~\ref{fig:cbca_iw_mc_cbca_power}. Here again, the power consumption decreases
 with decreasing asymmetry in the issue widths, with the lowest power
-consumption being seen in the $<5,5>$ case with the {\tt LoadBalance} policy,
+consumption being seen in the $<5,5>$ case with the {\tt Load-balance} policy,
 where the consumption is $1.9\%$ lesser than in the base processor. The {\tt
-LoadBalance} policy shows higher power savings than the other two policies as
+Load-balance} policy shows higher power savings than the other two policies as
 the dynamic energy consumed is spread over a larger amount of time. Though the
 Multi-Cluster designs consume lesser power than the base case in the register
 files and the reservation stations, they consume more power in the result buses
@@ -427,16 +427,16 @@ register files.
 The performance study is illustrated in Figure~\ref{fig:cbca_iw_mc_cbca_perf}. The
 Multi-Cluster architectures perform slightly worse than the base processor.
 This is expected due to the latency involved in forwarding results from one
-pipe to the other. The {\tt LoadBalance} variant understandably performs the
+pipe to the other. The {\tt Load-balance} variant understandably performs the
 worst with a performance degradation of $13.6\%$ with the issue widths at
 $<6,4>$. This is because the steering mechanism does not take any measures to
-reduce the inter-cluster traffic. The {\tt RegDependence} and {\tt Criticality}
+reduce the inter-cluster traffic. The {\tt Reg-dependence} and {\tt Criticality}
 variants attempt to reduce the inter-cluster traffic, and so achieve a
 performance degradation of $5.9\%$.  With increasing primary pipe width, the
 amount of inter-cluster traffic reduces, resulting in the performance
 degradation also reducing. In comparison, {\tt CbCA} achieves a performance
 improvement of $5.15\%$ (at $<6,4>$) as compared to the base processor.  This
-is because (i) the consequentiality-based steering ensures neglible traffic
+is because (i) the consequentiality-based steering ensures negligible traffic
 from the I-Pipe to the primary pipe, and delay-tolerant traffic in the other
 direction, and (ii) the consequential micro-ops are able to execute without any
 dependence on or interference from inconsequential micro-ops.

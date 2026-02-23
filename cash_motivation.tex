@@ -30,21 +30,21 @@
 % \end{figure*}
 % \end{comment}
 
-We studied the SPEC2017 benchmark suite to understand the distribution of
-global slack in load instructions. We also observed from the cache line point
+We studied the SPEC2017 benchmark suite to understand the 
+global slack distribution in load instructions. We also observed from the cache line point
 of view to understand the distribution of global slack of accesses made to
-given cache lines. We employed the Tejas architectural simulator for our
+given cache lines. We used the Tejas architectural simulator for our
 studies (the detailed experimental methodology is given in
 Section~\ref{sec:cash_eval}).  We marked the criticality for every instruction
-using the slack-based methodology described in the Field's model (see
-Section~\ref{sec:study_fields} for a detailed discussion).  As per the model,
+using the slack-based methodology described in Field's model (see
+Section~\ref{sec:study_fields} for a detailed discussion). According to the model,
 the dynamic execution of the program is represented as a directed dependence
 graph, where each instruction is modeled using three nodes which correspond to
-decode, execute and commit events. Graph edges represent pipeline ordering
+decode, execute, and commit events. Graph edges represent pipeline ordering
 constraints, data dependencies, cache access latencies as observed at run time
-and other microarchitectural constraints like decode width, commit width,
-reorder buffer capacity and branch mispredictions.  Once the graph is
-constructed for a window (size equal to thrice the size of reorder buffer) of
+, and other microarchitectural constraints such as decode width, commit width,
+reorder buffer capacity, and branch mispredictions.  Once the graph is
+constructed for a window (size equal to three times the size of reorder buffer) of
 recently committed instructions, we computed the as-soon-as-possible (ASAP) and
 as-late-as-possible (ALAP) schedules for every node.  The difference between
 the ALAP and ASAP schedules of an instruction's execute node gave us the node's
@@ -57,26 +57,26 @@ than the slack shown along the x-axis. We notice that over $60\%$ of load
 instructions in $16$ out of $19$ SPEC2017 benchmarks have a global slack of at
 least $8$ cycles (which is the typical access latency of a $32 KB$ STTRAM based
 cache). This large fraction of delay-tolerant loads presents us with an
-opportunity for employing an STTRAM-based L1 cache. These results are in line
-with the observations made in prior work~\cite{hotandcold}. Therefore, if the small
-fraction of critical load instructions are accelerated, and the latency of the
-remaining load instructions is kept within reasonable limits, then we stand to
+opportunity to employ a STTRAM-based L1 cache. These results are in line
+with the observations made in previous work~\cite{hotandcold}. Therefore, if the small
+fraction of critical load instructions is accelerated and the latency of the
+remaining load instructions is kept within reasonable limits, then we are able to
 achieve large performance gains.
 
 For the next study, we first determine the criticality (global slack $<8$) of
 each load instruction that accessed a particular cache line. Then we categorize
 the cache lines into bins based on the fraction of critical accesses to them. We
-plot the histogram of the percentage of cache lines in each bin for all the $19$
+plot the histogram of the percentage of cache lines in each bin for all $19$
 SPEC2017 benchmarks. Figure~\ref{fig:cash_line_distribution} shows this histogram.
-For example, the bin $1-10$\% critical shows the number of L1D cache lines which
+For example, the bin $1-10$\% critical shows the number of L1D cache lines that
 were accessed by non-critical load instructions over $90$\% of the time.
 
-We observe that across all benchmarks, only $\le 20\%$ of L1D cache lines were
-accessed often (over $80\%$) by load instructions that were critical. This
+We observe that across all benchmarks, only $\le 20\%$ of the L1D cache lines were
+accessed often (over $80\%$) by critical load instructions. This
 motivates the case for having a small but fast SRAM partition. We also observe
-that in $11$ out of $19$ benchmarks, over $50$\% of the cache lines accessed
-were solely accessed by non-critical loads (bin $0$). This motivates the case
-for a relatively larger but a slower STTRAM partition.
+that in $11$ of $19$ benchmarks, over $50$ \% of the cache lines accessed
+were only accessed by non-critical loads (bin $0$). This motivates the case
+for a relatively larger but slower STTRAM partition.
 
 % \begin{comment}
 % \subsection{L1 data cache sensitivity studies}

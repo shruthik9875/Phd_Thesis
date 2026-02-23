@@ -6,11 +6,11 @@ criticality aware Cache Hit Conversion experiment. This experiment is inspired b
 ``oracle studies'' put forth by Nori et al.~\cite{catch}. In this experiment,
 cache hits corresponding to load instructions deemed non-critical are treated
 as cache misses, and are served from the next cache level. We call these {\em
-hit conversions}. Since the hits are converted to misses, the execution latency
+hit conversions}. Since hits are converted to misses, the execution latency
 of these load instructions is increased. However, if they are non-critical
 instructions, then this induced delay should have no effect on the overall
 performance of the application. A good criticality model is one that results in
-a large number of hit conversions, with a low reduction in overall performance.
+a large number of hit conversions with a low reduction in overall performance.
 
 \subsection{Modified cache functionality}
 \label{sec:study_cache_functionality}
@@ -46,11 +46,11 @@ a large number of hit conversions, with a low reduction in overall performance.
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:study_cache_functionality} describes the functioning of the cache
+The Algorithm~\ref{alg:study_cache_functionality} describes the operation of the cache
 when a load request is received. {\tt \#hits} denotes the number of load
 requests that hit at the cache, and {\tt \#hit\_conversions} denotes the number
-of load hits that were converted to misses. We conduct this experiment at
-the L1 cache level and study the findings.
+of load hits that were converted to misses. We conducted this experiment at
+the L1 cache level and studied the findings.
 
 \subsection{Experimental setup}
 \label{sec:study_experimental_setup}
@@ -87,10 +87,10 @@ the L1 cache level and study the findings.
 
 We used the Tejas architectural simulator~\cite{tejas}, which is a fast,
 cycle-level simulator that has been validated against popular commercial hardware. We
-considered the Intel Tiger Lake~\cite{spectre, tigerlake} as our base
+considered Intel Tiger Lake~\cite{spectre, tigerlake} as our base
 architecture. Table~\ref{tab:study_sim_params_base} gives the details of the
 simulation parameters of the base processor. We implemented stride and stream
-prefetchers into all caches. We integrated the publicly available TAGE-SC-L
+prefetchers in all caches. We integrated the publicly available TAGE-SC-L
 implementation~\cite{tage_sc_l}. We simulated 19 out of the 23 benchmarks of
 the SPEC2017 benchmark suite~\cite{spec2017} ($ref$ input). We determined the
 representative portion of each benchmark using
@@ -101,9 +101,9 @@ from it.
 \label{sec:study_anc}
 We begin our studies with studying the simplistic Always Not-Critical ({\tt
 ANC}) model that deems every load as not critical. Every load access that hits
-in the L1 cache is converted to an L2 cache access. This model helps us
+ the L1 cache is converted to an L2 cache access. This model helps us
 establish a reference point against which other criticality models may be
-contrasted against.
+contrasted.
 
 \begin{figure}[h]
 	\centering
@@ -119,7 +119,7 @@ contrasted against.
 	\caption{Studying the Always Not-Critical model with the Cache Hit Conversion experiment \label{fig:study_anc}}
 \end{figure}
 
-The basic expectation is that workloads with more loads that hit at the L1 will
+The basic expectation is that workloads with more loads that hit the L1 will
 incur a greater loss in performance because these load requests will be
 converted to L2 accesses.  However, Figure~\ref{fig:study_anc} shows that this
 correlation does not always hold.  While some benchmarks like {\tt blender}
@@ -130,18 +130,18 @@ lbm} have a small number of L1 hits and incur a small performance loss, other
 benchmarks like {\tt exchange2} incur a high performance loss despite having a
 small number of L1 hits.
 
-To explain this, we investigate the criticality of the loads that hit at the L1
+To explain this, we investigate the criticality of the loads that hit the L1
 level.  Specifically, we consider the global slack of these load instructions,
-as defined by Fields Model, and classify the loads with global slack less than
+as defined by the Fields model, and classify loads with global slack less than
 $9$ cycles as critical loads.  We choose this threshold because the access
 latency of the L2 cache is $9$ cycles, and a load that is converted from an L1
 hit to an L2 access is expected to take an additional $9$ cycles to complete.
 Figure~\ref{fig:study_anc} shows the percentage of critical L1 hits in each
 benchmark.  The expectation is that workloads with more critical loads that hit
-at the L1 will incur a greater loss in performance.  This is seen in benchmarks
-like {\tt mcf}, {\tt exchange2}, and {\tt gcc} where there is a good number of
+ L1 will incur a greater loss in performance.  This is seen in benchmarks
+like {\tt mcf}, {\tt exchange2}, and {\tt gcc} where there are a good number of
 critical L1 hits and the performance loss is high. Likewise, in benchmarks like
-{\tt imagick} and {\tt wrf}, the number of critical L1 hits is low and the loss
+{\tt imagick} and {\tt wrf}, the number of critical L1 hits is low, and the loss
 in performance is also low. However, in benchmarks like {\tt nab} and {\tt
 namd}, the number of critical L1 hits is low, but the performance loss is high.
 Likewise, in benchmarks like {\tt x264} and {\tt povray}, the number of
@@ -184,36 +184,36 @@ as significant.
 \end{table}
 
 
-To understand this better, we study the relationships between different load
-instructions that hit at the L1.  Figure~\ref{fig:study_apportioning_effect_patterns}
+To better understand this, we study the relationships between different load
+instructions that hit L1.  Figure~\ref{fig:study_apportioning_effect_patterns}
 lists common relationship patterns seen in workloads, and studies the effect of
 converting L1 hits to L2 accesses in each of them.  In pattern (a), despite
 there being $3$ highly critical L1 hits (GS = 0), converting them to L2
 accesses increases the runtime by just $9$ cycles as the instructions are on
 different parallel paths, and so the delays incurred by them are not additive.
 In contrast, in pattern (b), the delays are additive and so the increase in
-runtime is $27$ cycles. Similary, in pattern (c), the delays are additive
-resulting in a $18$ cycle increase. Here, the relationship between the load
-instructions is not simple data dependence (as in (b)), but involves a control
+runtime is $27$ cycles. Similarly, in pattern (c), delays are additive
+, resulting in a $18$ cycle increase. Here, the relationship between the load
+instructions is not a simple data dependence (as in (b)), but involves a control
 instruction as well. The result of the first load is used to decide a branch or
 jump target (or the result of a predicated instruction), and the second load
 follows this instruction in program order. If this control instruction is
 mispredicted, then the second load must definitely execute after the first,
-leading to a serialization.  This pattern is quite common and seen in many
+leading to a serialization.  This pattern is quite common and is seen in many
 benchmarks. Patterns (b) and (c) are seen occurring in {\tt blender}, {\tt
 gcc}, {\tt leela}, {\tt mcf}, {\tt omnetpp}, {\tt perlbench}, and {\tt xz}.
-Pattern (b) is seen occurring in {\tt nab} and {\tt namd}. The other benchmarks
+Pattern (b) is seen to occur in {\tt nab} and {\tt namd}. The other benchmarks
 mostly show pattern (a).
 
 A similar analysis can be done regarding non-critical L1 hits. The basic
 expectation is that since the loads are not critical, delaying them should have
 no effect on the overall performance. However, we find again that the
-relationships among the loads plays an important role. In pattern (d) in
+relationships among the loads play an important role. In pattern (d) in
 Figure~\ref{fig:study_apportioning_effect_patterns}, delaying the loads results in no
 overall performance loss as each of the loads can tolerate a delay of $9$
 cycles. However, in patterns (e) and (f), the induced delays are additive and
 hence lead to an overall performance loss. Such patterns are seen in {\tt
-leela}, {\tt mcf}, {\tt perlbench} and {\tt gcc}. In the remaining benchmarks,
+leela}, {\tt mcf}, {\tt perlbench} , and {\tt gcc}. In the remaining benchmarks,
 either pattern (d) was seen, or some amount of serialness in the relationships
 between the load instructions was seen, but it was not enough to affect the
 overall runtime. These observations are summarized in
@@ -238,11 +238,11 @@ Section~\ref{sec:study_counter_threshold_study}.
 	\caption{Example illustrating the masking of the delay induced by the Cache Hit Conversion experiment because of a half-miss experienced by a dependent load \label{fig:study_delay_half_miss}}
 \end{figure}
 
-There is another reason why delaying an instruction can result in negligible
+There is another reason why delaying an instruction can result in a negligible
 overall performance loss. Figure~\ref{fig:study_delay_half_miss} describes an example
 scenario. Suppose a load $i$ accesses address $a$ and finds that it is a miss
-at all higher cache levels. While it is waiting for the value to be accessed
-from the lower cache levels or main memory, suppose a load $j$ accesses address
+at all higher cache levels. While waiting for the value to be accessed
+from the lower cache levels or main memory, suppose that a load $j$ accesses the address
 $b$ (out-of-order pipelines allow instructions not dependent on $i$ to proceed)
 and it is an L1 cache hit. Now suppose, we determine $j$ as non-critical, and
 so we force it to access the L2 cache. Now, suppose a load $k$ is dependent on
@@ -250,13 +250,13 @@ $j$, and accesses address $a$. The basic expectation is that since $j$ was
 delayed, $k$'s completion would be delayed by the same amount as its issue
 would be delayed.  However, this does not happen. $k$ is a ``half-miss'' --
 whenever the value corresponding to $a$ is brought to the L1 cache as a
-response to the load $i$, $k$ also uses the same value.  Thus, despite $j$
+response to load $i$, $k$ also uses the same value.  Thus, despite $j$
 being delayed, there is no increase in the execution completion time of $k$
 ($k$ completes at the same time in both Figures~\ref{fig:study_delay_half_miss}(a)
 and ~\ref{fig:study_delay_half_miss}(b)). This pattern occurs often in modern
-workloads, and is not explicitly captured by popular models such as the Fields
+workloads and is not explicitly captured by popular models such as the Fields
 Model.  A similar pattern is one where the load $i$ triggers a prefetch that
-satisfies load $k$.
+satisfies the load $k$.
 
 It may be noted that the Always Critical ({\tt AC}) model is simply the base
 case where every load that arrives at the concerned cache is treated as
@@ -264,14 +264,14 @@ critical and is served from the cache if the contents are available.
 
 \subsection{Metric for evaluating the efficacy of criticality models}
 
-When exploring criticality model options to guide a given architectural policy,
+When exploring the options of criticality models to guide a given architectural policy,
 it is important to derive an appropriate efficacy metric on the basis of which
 candidate models can be compared.  Criticality-guided policies typically set
 out to achieve one of two goals: (i) improve performance by accelerating
 critical instructions, or (ii) save costs by decelerating non-critical
-instructions. In the first case, a simple performance metric like the number of
-instructions committed per cycle (IPC) will suffice. However, in the second
-case, a more nuanced metric is needed as we do not want an unacceptable
+instructions. In the first case, a simple performance metric, such as the number of
+instructions committed per cycle (IPC), will suffice. However, in the second
+case, a more nuanced metric is needed, as we do not want an unacceptable
 performance loss in the pursuit of savings.
 
 We propose that we first define two sub-metrics, namely the {\tt performance ratio} ({\tt
@@ -288,14 +288,14 @@ follows:
 }
 
 where ${\tt IPC}_{\mathfrak{M}, b}$ denotes the performance in terms of
-instructions per cycle observed in benchmark $b$ when model $\mathfrak{M}$ is
+instructions per cycle observed in benchmark $b$ when the model $\mathfrak{M}$ is
 employed.  This gives us an elegant normal form where ${\tt PR}$ always lies in
 the range $[0,1]$, and the metric values of the extreme models equate to $0$
 and $1$: ${\tt PR}_{\tt AC}$ equates to $1$ indicating maximum possible
 performance, and ${\tt PR}_{\tt ANC}$ equates to $0$ indicating the least
 possible performance.
 
-{\tt SR} is also defined in a similar fashion, and is dependent on the policy
+{\tt SR} is also defined in a similar fashion and is dependent on the policy
 at hand.  For example, let us consider the case of a criticality-guided
 steering policy that steers predicted non-critical instructions to a low power
 consumption cluster.  Here, {\tt SR} is defined as:
@@ -325,7 +325,7 @@ as:
 }
 
 where ${\tt \#hit\_conversions}_{\mathfrak{M}, b}$ denotes the number of L1
-load hits converted in benchmark $b$ when model $\mathfrak{M}$ is employed, and
+load hits converted in benchmark $b$ when model $\mathfrak{M}$ is used and
 ${\tt hits}_{\mathfrak{M}, b}$ denotes the corresponding number of L1 load
 hits.
 
@@ -338,7 +338,7 @@ weighted product of the two sub-metrics:
 }
 
 The processor architect may appropriately set $\alpha$ and $\beta$ to favor
-performance or savings as per design goals. Since the range for both ${\tt
+performance or savings according to the design goals. Since the range for both ${\tt
 PR}$ and ${\tt SR}$ values is $[0,1]$, ${\tt EM}$ also has the same range. A
 model that displays a high value of ${\tt EM}$ is a desirable one, as this
 would necessitate high savings with low performance loss.

@@ -34,22 +34,22 @@ to potentially provide a higher throughput.
 \end{figure}
 
 Two types of back-end schedulers are popular in modern processors, {\em Unified}
-schedulers and {\em Split} or {\em Clustered} schedulers. In the designs that
-use a unified scheduler, all instructions are scheduled onto the FUs by a
+schedulers, and {\em Split} or {\em Clustered} schedulers. In designs that
+use a unified scheduler, all instructions are scheduled into the FUs by a
 single scheduler (see Figure~\ref{fig:cbca_single_cluster}). Intel
 microarchitectures typically follow this approach~\cite{skylake}.
 
 The throughput of the back-end depends upon two factors: detection of
-instruction-level parallelism (ILP) and the exploitation of the same.  For the
+instruction-level parallelism (ILP) and the exploitation of the same. For 
 improvement of the former, the unified reservation station (RS) would have to
-be made larger~\cite{lebeck2002large}. For the latter, the issue width would
+be larger~\cite{lebeck2002large}. For the latter, the issue width would
 have to be made larger.  Both of these have serious implications on the power,
 area, and timing of the processor core, making the design process fairly
 difficult~\cite{palacharla1997complexity,revisitingsuperscalarthesis}. The
 select logic becomes more complex as a larger number of ready instructions have
 to be searched for in a larger window of waiting instructions. The number of
-read ports in the register file have to be increased to support the larger
-issue width. This has serious implications as the area occupied by a structure
+read ports in the register file has to be increased to support the larger
+issue width. This has serious implications, as the area occupied by a structure
 and the power consumed by it scale quadratically with the number of its ports.
 The wakeup logic becomes more complex as a larger number of instructions
 complete execution in each cycle, and instructions waiting on them have to be
@@ -69,7 +69,7 @@ steering instructions from the dynamic stream to different clusters (see
 Figure~\ref{fig:cbca_multi_cluster}). Each cluster has its own reservation station,
 which is now smaller. Each cluster has a narrower issue width, and has its own
 scheduler, which is relatively much simpler. The intra-cluster wakeup and
-bypass circuitries are also much simpler.  However, the inter-cluster
+bypass circuits are also much simpler. However, inter-cluster 
 communication and the register file require further measures to be employed to
 alleviate the issues associated with them. Typically, the inter-cluster bus
 (not present in the unified scheduler design) is designed to be of a higher
@@ -78,19 +78,19 @@ This reduces performance, and therefore lesser inter-cluster traffic is
 desirable.
 
 Based on the techniques employed to reduce inter-cluster traffic, split
-schedulers can further be divided into two sub-classes. In the first, the
-individual clusters are identical in the execution that they are capable of
-performing, as seen in IBM microarchitectures~\cite{power10,power8}. The
+schedulers can further be divided into two sub-classes. In the first, 
+individual clusters are identical in execution that they are able to
+perform, as seen in IBM microarchitectures~\cite{power10,power8}. The
 steering mechanism has to intelligently steer dynamic instructions to the right
 cluster so as to equitably distribute the load across clusters, while
 minimizing inter-cluster communication at the same time. This is easier said
-than done, as the two requirements are often contradicting -- aggressively
+than done, as the two requirements are often contradictory -- aggressively
 pursuing one goal negatively affects the achievement of the
 other~\cite{staticclusterpartitioning,dynamiccodepartitioning,
 lowpowerhighperformanceclusters}. A seminal heuristic to govern the steering
-mechanism in this scenario is to prioritise critical
-instructions~\cite{fields,criticalityclustering}.  To deal with the issue of
-increased register file read ports, the register file is duplicated in each of
+mechanism in this scenario is to prioritize critical
+instructions~\cite{fields,criticalityclustering}. To address the issue of
+increased read ports of the register file, the register file is duplicated in each of
 the clusters~\cite{power8,kessler1999alpha}. Since the area and power consumed
 by the register files scale quadratically with the increase in the number of
 ports, it is more economical to duplicate the register file and reduce the
@@ -111,9 +111,9 @@ to an imbalanced use of the clusters.
 We propose an alternative approach to architecting a split scheduler design.
 Our proposal can be used to complement and improve all of the above mentioned
 back-end designs. We dynamically classify instructions based on their
-consequence, and steer inconsequential instructions to a dedicated, simple,
-energy-efficient cluster. This frees up resources in the primary cluster(s)
-allowing for more efficient execution of consequential instructions in them.
+consequence and steer inconsequential instructions to a dedicated, simple,
+and energy-efficient cluster. This frees up resources in the primary cluster(s)
+, allowing for more efficient execution of consequential instructions in them.
 Our methodology of steering instructions naturally makes the design of the
 inter-cluster communication channels easier. The primary cluster(s) to I-Pipe
 channel(s) can be simple because inconsequential instructions are delay
@@ -148,7 +148,7 @@ time~\cite{sodani1997dynamic}. The non-speculative techniques are expectedly
 conservative and do not exploit a majority of the available opportunities for
 optimization.
 
-In the category of speculative techniques, the proposals must also be
+In the category of speculative techniques, proposals must also be
 provisioned with a validation mechanism to ascertain whether the dropped
 instruction was speculated correctly. In the first sub-category, the validation
 is done in the front-end (in-order), thereby freeing back-end resources. Such a
@@ -157,7 +157,7 @@ dynamically dead instructions~\cite{butts2002dynamic,moody2022speculative}.  In
 the second sub-category, the validation is moved from the regular out-of-order
 portion of the pipeline to a new in-order stage just prior to instruction
 commit.  This frees up resources of the out-of-order portion for other
-instructions. Such a validation approach has been proposed as an augmentation
+instructions. This validation approach has been proposed as an augmentation
 to value prediction
 techniques~\cite{perais2014eole,bandishte2020focused,perais2021leveraging}.
 %In the typical implementations of value prediction, the speculated
@@ -167,27 +167,27 @@ techniques~\cite{perais2014eole,bandishte2020focused,perais2021leveraging}.
 %instructions to be executed. There are some interesting proposals that seek to
 %do some amount of the latter in addition to the
 %former~\cite{perais2014eole,bandishte2020focused,peraise2021leveraging}.
-This strategy however cannot be done for all instructions, especially
+However, this strategy cannot be done for all instructions, especially
 performance-critical loads, and is limited to only simple arithmetic
 instructions~\cite{perais2014eole}.  In the third sub-category, the validation
 is made less expensive by substituting the original instructions in the stream
 that are expensive with other instructions that are less expensive, thereby
 freeing back-end resources. For example, when performing certain speculations
-related to memory operations like speculative store forwarding, speculative
+related to memory operations such as speculative store forwarding, speculative
 silent store removal, or speculative load
 combining~\cite{jourdan1998novel,kim2002implementing}, it may suffice for the
-validation process to not execute the speculated memory operation and instead
+validation process not to execute the speculated memory operation and instead
 perform some simple register-based operations (say to verify if the speculated
 address was correct).
 
 Our proposed technique allows the movement of all highly predictable
 instructions away from the primary back-end resources to a secondary, simple
 cluster, resulting in a large freeing up of primary resources.  It is not
-restricted by the type of speculation being performed, though we only explore
+restricted by the type of speculation that is being performed, though we only explore
 control flow instructions in this work. It may also be employed in a manner
-that complements the ideas put forth in prior work.  Additionally, it not only
-steers away highly predictable instructions, but also all the instructions that
-solely contribute to highly predictable instructions as well.
+that complements the ideas put forth in prior work.  Additionally, it steers away not only
+ highly predictable instructions, but also all the instructions that
+solely contribute to highly predictable instructions.
 
 %The notion of ineffectuality was introduced in the context of look-ahead
 %processors~\cite{slipstream}. Here, a stream with reduced instructions

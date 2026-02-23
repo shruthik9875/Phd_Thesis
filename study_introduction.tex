@@ -6,11 +6,11 @@ defining policies and optimizations that are guided by the notion of
 instruction criticality. We present a comprehensive survey of such proposals.
 
 Though the intuitive idea behind instruction criticality is easy to understand,
-precisely defining the criticality of an instruction, and efficiently computing
+precisely defining the criticality of an instruction and efficiently computing
 it at runtime to guide policies and optimizations is more challenging. The
-literature contains many definitions of criticality, or {\em criticality
+literature contains many definitions of criticality or {\em criticality
 models}. We survey criticality models and provide a classification of the
-various approaches put forth, in Section~\ref{sec:study_survey_popular_models}. We
+various approaches presented in Section~\ref{sec:study_survey_popular_models}. We
 subjectively discuss the cost incurred by each model to compute the criticality
 of instructions (cost in terms of area and power, as well as performance loss
 induced).
@@ -34,15 +34,15 @@ criticality due to the very policies guided by criticality
 architects navigate the vast design space of instruction criticality
 determination and application.
 
-We observe that one class of criticality models, which are based on the concept
-of {\em slack}, far outperform the other models. We delve deeper into this
-class, and present a structured, facet-based methodology to explore the design
+We observe that one class of criticality models, which is based on the concept
+of {\em slack}, far outperforms the other models. We delve deeper into this
+class and present a structured, facet-based methodology to explore the design
 space of slack-based models, as well as to synthesize such models, in
 Section~\ref{sec:study_proposed_models}. We evaluate the various slack-based
-models synthesized using our facet-oriented approach, on the basis of the same
+models synthesized using our facet-oriented approach, based on the same 
 Cache Hit Conversion experiment, in Section~\ref{sec:study_study_proposed}.
 Through this, we present a methodology that a processor architect may employ to
-find out which facets are more important than others, and to choose the best
+find out which facets are more important than others and to choose the best
 alternative under each facet while adhering to design constraints such as
 implementation cost.
 

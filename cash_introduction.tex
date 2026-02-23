@@ -16,24 +16,24 @@ memory hierarchy that supports this abstraction because the higher density and
 lower leakage power of STTRAM help increase the capacity of caches. A
 straightforward replacement of SRAM arrays with STTRAM arrays is not feasible
 because STTRAM cells suffer from two problems (elaborated in
-Section~\ref{sec:cash_related}): (i) reads and writes take longer as compared to
+Section~\ref{sec:cash_related}): (i) reads and writes take longer than 
 traditional Static RAM (SRAM) cells (with writes taking longer than reads), and
-(ii) writes consume more dynamic energy as compared to SRAM cells.
+(ii) writes consume more dynamic energy than SRAM cells.
 
-There are broadly two prominent approaches to overcoming these limitations.
-The first is to employ reduced retention STTRAM caches which require
-complex refresh mechanisms, but provide for lower access latency and
-energy~\cite{relaxing_nonvolatility}. The second is to emply full retention
+There are broadly two prominent approaches to overcome these limitations.
+The first is to employ reduced retention STTRAM caches that require
+complex refresh mechanisms but provide lower access latency and
+energy~\cite{relaxing_nonvolatility}. The second is to employ full retention
 STTRAM caches, but at the lower levels of the memory hierarchy where the accesses
-are fewer and access latencies are typically
+are fewer and the access latencies are typically
 higher. This second approach is further extended by combining the high-capacity STTRAM cache
-banks with SRAM cache banks to create hybrid caches. The SRAM bank helps reduce
+banks with the SRAM cache banks to create hybrid caches. The SRAM bank helps reduce
 the dynamic energy consumed by holding write-intensive cache lines. A
 state-of-the-art technique under this approach also avoids writing dead (brought
 to the cache but never used) cache lines into the STTRAM bank~\cite{apm}. 
 
 In this work, we propose a novel hybrid cache, called Criticality Aware Split
-Hybrid cache (CASH). Unline past works, CASH uses a full retention STTRAM cache
+Hybrid cache (CASH). Unlike past works, CASH uses a full retention STTRAM cache
 partition $P_1$, and an SRAM cache partition $P_0$, to form the highest level
 of the memory hierarchy, closest to the pipeline, that is, the L1 level cache.
 CASH is able to achieve this efficiently through the novel use of instruction
@@ -56,9 +56,7 @@ $P_0$ partition that is smaller than a traditional SRAM-based L1 cache, which
 reduces the access latency of the SRAM portion. This improves the application's
 performance by servicing critical \texttt{load} instructions faster. The higher
 density and lower leakage power of STTRAMs help implement a $P_1$ partition of a
-similar capacity as a traditional SRAM-only cache in a lesser area. Therefore,
-our hybrid L1 cache offers a higher cache capacity while occupying a similar
-area.
+ capacity similar to that of a traditional SRAM-only cache in a lesser area. Therefore, our hybrid L1 cache offers a higher cache capacity while occupying a similar area.
 
 %Through extensive experimentation on the CPU2017 benchmarks, we show that our
 %proposed hybrid L1 cache offers an average performance improvement of $6.1 \%$

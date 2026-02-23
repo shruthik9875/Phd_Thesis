@@ -81,15 +81,15 @@ Kaby Lake architecture. We implemented stride and stream prefetchers in all
 caches (including the L1 i-cache). We integrated the publicly available
 TAGE-SC-L branch predictor implementation~\cite{tage_sc_l} into the simulator.
 Table~\ref{tab:cash_sim_params} gives the details of the simulation parameters used
-for evaluating the proposal. The Cacti-STT~\cite{cactistt} tool was used to
+ to evaluate the proposal. The Cacti-STT tool~\cite{cactistt} was used to
 derive the parameters of the different SRAM and STTRAM
 caches~\cite{sttram_scaling_roadmap}. For the STTRAM cache parameters, we have
 considered the cache to be non-volatile in this evaluation. We do not explore
-reduced retention alternatives in this work although it could give better
-results provided an efficient refresh mechanism is incorporated.
+reduced retention alternatives in this work, although it could give better
+results, provided that an efficient refresh mechanism is incorporated.
 
  
-We simulated 19 out of the 23 benchmarks of the SPEC CPU2017 benchmark suite.
+We simulated 19 out of the 23 benchmarks in the SPEC CPU2017 benchmark suite.
 We used the $ref$ inputs. We determined the representative portion of each
 benchmark using SimPoint~\cite{sherwood2002automatically} and simulated 100
 million instructions from it.
@@ -136,20 +136,20 @@ million instructions from it.
 \end{comment}
 
 
-We first present the analysis of the improvement in performance brought about
+We first present the analysis of the performance improvement caused 
 by CASH. Figure~\ref{fig:cash_hybrid_IPC} shows the observations. On average, CASH
 achieves an average performance improvement of $6.1\%$ in the SPEC CPU2017
-suite as compared to the baseline system, with a maximum performance
+suite when compared to the baseline system, with a maximum performance
 improvement of $52.5\%$ in the {\tt lbm} benchmark. 
 
-We begin delving deeper by first comparing against a system that has a $16$ KB
+We begin by first comparing against a system that has a $16$ KB
 SRAM L1 cache with a $3$ cycle latency (equivalent to {\tt $P_0$} in our
-proposal). We find that CASH outperforms this cache in almost all of the
-benchmarks, and on average as well (see Figure~\ref{fig:cash_hybrid_IPC}). This
+proposal). We find that CASH outperforms this cache in almost all 
+benchmarks and on average as well (see Figure~\ref{fig:cash_hybrid_IPC}). This
 indicates that L1 capacity is important for application performance. We next
-consider a hypothetical system that has a $48$ KB L1 cache with a $1$ cycle
-latency. This is a manifestation of our desired cache with a large capacity and
-a small latency. Benchmarks {\tt exchange2}, {\tt imagick}, and {\tt wrf} show
+consider a hypothetical system that has a $48$ KB L1 cache with $1$ cycle
+latency. This is a manifestation of our desired cache with large capacity and
+ low latency. Benchmarks {\tt exchange2}, {\tt imagick}, and {\tt wrf} show
 no change in performance when run on this hypothetical system, indicating that
 the performance of these benchmarks is predominantly determined by factors other
 than the L1 cache performance such as branch behavior or structural hazards.
@@ -212,15 +212,15 @@ We additionally compare against the seminal hybrid cache design APM~\cite{apm}
 (see Figure~\ref{fig:cash_hybrid_IPC}), which was designed for the Last Level Cache.
 We implemented it at the L1 level, which is made up of a 16 KB, 3 cycle latency
 SRAM partition, and a 32 KB, 8-cycle read latency, 105-cycle write latency,
-STTRAM partition. We present the results of the experiment which employed a
+STTRAM partition. We present the results of the experiment that employed a
 32-entry pattern simulator with 6-way read associativity and 2-way write
-associativity as this showed the best performance with the lowest energy
+associativity, as this showed the best performance with the lowest energy
 consumption. APM chooses to move write-intensive lines away from the STTRAM
-partition, and to not cache dead lines in either partition. However, APM is not
-cognizant of the STTRAM partition having a higher read latency than the SRAM
-partition. As a result, we find that when APM is directly implemented at the L1
+partition and not cache dead lines in either partition. However, APM is not
+ aware that the STTRAM partition has a higher read latency than the SRAM
+partition. As a result, we find that when APM is implemented directly at the L1
 level, there is an average performance loss of $1.5\%$. Thus, it is imperative
-to incorporate some measure like criticality in the policies of a hybrid
+to incorporate some measure such as criticality in the policies of a hybrid
 SRAM-STTRAM cache to accommodate the higher read latencies of STTRAM-based
 caches.
 
@@ -233,17 +233,17 @@ $$\\
 where $exec_i$ and $slack_i$ are the execution latency and the global slack of
 a load instruction $i$ respectively. Intuitively, if a lower value of MAP is
 observed, it indicates that critical data was often available closer to the
-pipeline, which in most cases is expected to translate to higher performance.
+pipeline, which in most cases is expected to translate into higher performance.
 
 % (as a counter-example, in Class C benchmarks,
 % the value of the MAP metric has little bearing on the overall performance of
 % the application).
 
 Figure~\ref{fig:cash_hybrid_mem_access} shows the MAP for the baseline system and
-the system with CASH at the L1 level. It can be seen that
-in benchmarks like {\tt fotonik3d}, {\tt lbm}, {\tt omnetpp}, {\tt x264}, and
-{\tt xalancbmk}, CASH achieved a significantly lower memory access penalty as
-compared to the base case. This translated to significant performance gains (as
+the CASH at the L1 level. It can be seen that
+on benchmarks like {\tt fotonik3d}, {\tt lbm}, {\tt omnetpp}, {\tt x264}, and
+{\tt xalancbmk}, CASH achieved a significantly lower memory access penalty 
+as compared to the base case. This translated into significant performance gains (as
 seen in Figure~\ref{fig:cash_hybrid_IPC}).
 
 % \begin{figure*}
@@ -309,34 +309,34 @@ seen in Figure~\ref{fig:cash_hybrid_IPC}).
 \end{figure*}
 \end{comment}
 
-We next study the relative change in the energy consumed
+Next, we study the relative change in the energy consumed
 by the private portion of the data memory hierarchy (L1 d-cache, L2 cache, and
 all its associated circuitry). Figure~\ref{fig:cash_energy_base_hybrid} shows the
-observations. We observed that, on average (geomean), CASH consumes an excess of
+observations. We observed that on average (geomean), CASH consumes an excess of
 $1.7\%$ energy as compared to the base system.
 
-We analyze the energy consumption further. We see that CASH consumes lesser
+We further analyze the energy consumption. We see that CASH consumes lesser
 leakage energy ($10.1\%$ less) as compared to the baseline, which is due to two
 reasons: (1) the {\tt $P_1$} partition being STTRAM-based consumes low leakage
-energy, (2) the application completes execution in lesser time. CASH, however,
+energy, (2) the application completes execution in lesser time. However, CASH 
 consumes greater dynamic energy ($29\%$ more). On studying the different
 components of the dynamic energy consumed, we see that although CASH consumes
-lesser dynamic energy in the L1 SRAM ($24.7\%$ less; since {\tt $P_0$} is
+less dynamic energy in the L1 SRAM ($24.7\%$ less; since {\tt $P_0$} is
 smaller than the base L1 cache), CASH consumes more dynamic energy at the L2
 level ($25.2\%$ more). CASH also has the {\tt $P_1$} component ($15.7\%$ of the
-total dynamic energy) that is not present in the base system. Though {\tt
+total dynamic energy) that is not present in the base system. Although {\tt
 $P_1$} is STTRAM-based and therefore write operations to it are
 energy-intensive, CASH employs write-intensity-aware and deadness-aware
 policies to reduce the number of writes to this partition (see the bars ``P1
 core-write hit'' and ``P1 fill'' in Figure~\ref{fig:cash_energy_base_hybrid}),
 thereby keeping the {\tt $P_1$} dynamic energy low. Performance is not
-sacrificed as CASH attempts to keep lines that have high reuse and that serve
-critical loads closer to the pipeline. To study the energy consumption further,
+sacrificed as CASH attempts to keep lines that have high reuse and serve 
+critical loads closer to the pipeline. To further study energy consumption, 
 we experiment with a version of CASH that is only criticality-aware (see the
 red bars in Figure~\ref{fig:cash_energy_base_hybrid}), and does not consider the
 write-intensity and deadness of blocks. This version of CASH displays an
 average energy consumption overhead of $57.4\%$. It has a large number of write
-operations in the {\tt $P_1$} partition -- both due to core-writes as well as
+operations in the {\tt $P_1$} partition -- both due to core-writes and 
 due to line placements. This leads to a large {\tt $P_1$} dynamic energy
 consumption ($65\%$ of the total dynamic energy). Thus, it is imperative to
 take write-intensity and deadness into account while designing the policies of

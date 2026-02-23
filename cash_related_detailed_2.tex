@@ -152,23 +152,23 @@ bypasses its placement in either of the cache partitions. We augment APM to be
 cognizant of the criticality of the cache lines as well, and adapt it to suit
 the requirements at the L1 cache level.
 
-\subsubsection{Adaptive Placement and Migration Policy for an STT-RAM-Based LLC}
+\subsubsection{Adaptive Placement and Migration Policy for an STTRAM-Based LLC}
 \label{sec:apm}
- ``APM''~\cite{apm} is a seminal work that addressed the challenges of deploying STT-RAM in the last-level cache (LLC).
- While STT-RAM offers significantly higher density and lower leakage power compared to SRAM, 
+ ``APM''~\cite{apm} is a seminal work that addressed the challenges of deploying STTRAM in the last-level cache (LLC).
+ While STTRAM offers significantly higher density and lower leakage power compared to SRAM, 
 its high write latency and write energy pose serious performance and power drawbacks when used exclusively in LLCs.
 To overcome these limitations, the authors proposed a hybrid LLC architecture that combined a large number of 
-STT-RAM cache lines with a small number of SRAM cache lines. 
+STTRAM cache lines with a small number of SRAM cache lines. 
 The core contribution of their work is an Adaptive Placement and Migration policy that exploits the complementary strengths of both memory technologies namely, 
-the low write cost of SRAM and the high capacity and low leakage of STT-RAM.
+the low write cost of SRAM and the high capacity and low leakage of STTRAM.
 The policy dynamically places and migrates cache blocks based on their observed access patterns. 
 The authors identified that LLC block placement is primarily triggered by write accesses and hence classified all LLC writes into three distinct categories namely, core-writes, prefetch-writes, and demand-writes. 
 To support adaptive decision-making, the authors introduced a low-overhead access pattern predictor that identifies two important behaviors of the cache blocks namely,
 dead blocks (blocks unlikely to be reused) and write-burst blocks (blocks subject to intensive write activity). 
 Based on the predictor outcomes, prefetch-write blocks were initially placed in SRAM to filter inaccurate or short-lived data, 
-write-burst core-write blocks were migrated to SRAM to avoid expensive STT-RAM writes, 
-dead-on-arrival demand-write blocks were made to bypass the LLC entirely and long-lived blocks were eventually migrated to STT-RAM to exploit its high capacity. 
-Thus their approach minimized unnecessary write operations to STT-RAM while maintaining cache efficiency.
+write-burst core-write blocks were migrated to SRAM to avoid expensive STTRAM writes, 
+dead-on-arrival demand-write blocks were made to bypass the LLC entirely and long-lived blocks were eventually migrated to STTRAM to exploit its high capacity. 
+Thus their approach minimized unnecessary write operations to STTRAM while maintaining cache efficiency.
 
 The access pattern predictor has an interesting design. The predictor has a
 pattern simulator and two prediction tables -- one for dead block prediction

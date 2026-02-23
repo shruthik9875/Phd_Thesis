@@ -12,7 +12,7 @@
 \begin{figure}[h]
 \centering{
   \includegraphics[width=0.95\columnwidth]{figs/SHR_LWB.pdf}
-	\caption{Internal structure of SHR and LWB}
+	\caption{Internal structure of SHARI and LWB}
   \label{fig:SHR_LWB}
 }
 \end{figure}
@@ -21,11 +21,11 @@
 architecture of our proposed Criticality-Aware Split Hybrid Cache (CASH). It
 has two partitions: (i) low latency, low capacity SRAM partition, called {\tt
 $P_0$}, and (ii) longer latency, high capacity STTRAM partition, called {\tt
-$P_1$}.  The SRAM partition ({\tt $P_0$}) is smaller ($16KB$) as compared to
-that of the traditional cache ($32KB$).  This helps reduce the access latency
+$P_1$}.  The SRAM partition ({\tt $P_0$}) is smaller ($16KB$) compared to
+ the traditional cache ($32KB$).  This helps reduce the access latency
 of the SRAM partition to $3$ cycles ($3c$) as compared to the base case of
 $4c$. The STTRAM partition ({\tt $P_1$}) is of the same capacity as the
-traditional cache ($32KB$). Since the density of STTRAMs is over twice that of
+traditional cache ($32KB$). Since the density of STTRAM is more than twice that of
 SRAM, the {\tt $P_1$} partition occupies less than half the area of the SRAM
 arrays of the traditional cache~\cite{apm,cacherevive,multiretention}. Thus,
 there is enough space to accommodate the two partitions and the additional logic
@@ -38,11 +38,11 @@ overhead as compared to a traditional SRAM-based L1 cache.
 
 The CASH controller has a Status Holding Register (SHR) and a Line Write Buffer
 (LWB). The internal structure of the SHR and the LWB is shown in
-Figure~\ref{fig:SHR_LWB}. The SHR can hold maximum of sixteen entries.  Each
+Figure~\ref{fig:SHR_LWB}. The SHR can hold a maximum of sixteen entries.  Each
 SHR entry corresponds to one ongoing pipeline request. Each entry contains the
 following fields: (i) the type of request (read/write/prefetch), (ii) word
 address, (iii) word value (relevant only for stores), (iv) {\tt $P_0$} status
-(waiting for port/searching/miss), and (v) {\tt $P_1$} status.
+(waiting for port/searching/miss) and (v) {\tt $P_1$} status.
 % The controller also has a Line Write Buffer (LWB). 
 The LWB contains twenty entries, one entry for
 each line waiting to be written to any one of the L1 partitions. 
@@ -53,11 +53,11 @@ contains the following fields: (i) address, (ii) line contents, (iii)
 destination partition ({\tt $P_0$}/{\tt $P_1$}), and (iv) status (waiting for
 port/writing).
 
-The {\tt $P_0$} and {\tt $P_1$} partitions are maintained in a strictly
-exclusive manner. This removes the need for any coherence mechanism between the
-two partitions, thereby simplifying the control logic. Such exclusivity of
-cache lines also increases the effective capacity of the proposed cache as
-compared to the traditional cache ($48KB$ as compared to $32KB$). Further, we
+The {\tt partitions $P_0$} and {\tt $P_1$} are strictly 
+exclusive. This removes the need for any coherence mechanism between the
+two partitions, thereby simplifying the control logic. This exclusivity of
+the cache lines also increases the effective capacity of the proposed cache 
+compared to the traditional cache ($48KB$ compared to $32KB$). Further, we
 assume that the private L1 cache follows the Write-Through Write-No-Allocate
 policy, while the private L2 cache follows the Write-Back policy.
 
@@ -72,17 +72,16 @@ present in {\tt $P_0$}, then a request is immediately sent to the L2 cache
 (even before the completion of the lookup in {\tt $P_1$}). Additionally, if it
 is read request, then the L1 prefetcher is exercised. If the requested data is
 found in {\tt $P_1$}, then a request to abort the search is sent to L2. Since
-modern cache operations are usually pipelined in a lock-up free manner, such an
-abort mechanism is easily realised~\cite{cacheabort2}.
+modern cache operations are usually pipelined in a lock-up-free manner, such an
+abort mechanism is easily realized~\cite{cacheabort2}.
 
 \textbf{Cacheline placement, eviction, and migration}:
 As motivated earlier, the idea is to place lines that serve critical loads in
 the fast {\tt $P_0$} partition, and those that serve non-critical loads in the
 slower {\tt $P_1$} partition, thereby increasing overall performance. However,
-care must be taken to reduce the number of write operations in {\tt $P_1$} because
-of its high dynamic write energy.  The chosen L1 policies must also not
-unduly increase the number of L2 accesses (including both demand and prefetch)
-as this will again increase the energy consumption since the L2 is a larger
+care must be taken to reduce the number of write operations in {\tt$P_1$ }due to
+ its high dynamic write energy.  The chosen L1 policies must also not
+unduly increase the number of L2 accesses (including both demand and prefetch), as this will again increase the energy consumption since the L2 is a larger
 cache.
 
 When a line $\mathcal{L}$ arrives from the L2 level, the three predictors --
@@ -159,7 +158,7 @@ adapt to changing program phases.
 
 Whenever a line needs to be placed in any of the partitions, it is first staged
 in the LWB until a write port in the corresponding partition is available. If
-there is no place in the LWB, then the placement is not attempted.
+there is no place in the LWB, then placement is not attempted.
 
 \begin{figure}[h]
 \centering{
@@ -186,29 +185,28 @@ there is no place in the LWB, then the placement is not attempted.
 \end{figure}
 \end{comment}
 
-\textbf{Design of the predictors}: The CCP's design is inspired by the
+\textbf{Design of the predictors}: The CCP design is inspired by the
 seminal Fields model of criticality~\cite{catch}, discussed at length
 in Section~\ref{sec:study_fields}. We include a brief recap here.
 
 Figure \ref{fig:CCP} illustrates the design and operation of the CCP.
-Whenever an instruction commits, an entry is made in a post-commit buffer. Each entry
-contains information to capture the three nodes -- Dispatch, Execute, and
-Commit -- as described in Section~\ref{sec:study_fields}.  When the buffer is
+Whenever an instruction is committed, an entry is made in a post-commit buffer. Each entry contains information to capture the three nodes, Dispatch, Execute, and
+Commit, as described in Section~\ref{sec:study_fields}.  When the buffer is
 half full, the contents are processed to determine the global slack of (the E
 nodes of) each instruction.  For each load instruction, if the global slack is
 less than the threshold (latency of the {\tt $P_1$} partition), then the load
-is deemed critical, else, it is not. A 2048-entry predictor table, that is
+is deemed critical, else, it is not. A 2048-entry predictor table that is
 indexed by the line address of the line being accessed by the load instruction,
 is trained accordingly. We employ the counter model as prescribed by Fields et
 al.~\cite{fields}. Once trained, this half of the post-commit buffer is
 discarded. A sampling-based approach is employed, and so if at commit time the
 buffer is found to be full, no entry is made. The committing of instructions
-never stalls. The area of the CCP is $~5 KB$. It is worth noting that the
+never stalls. The area of the CCP is $~5 KB$. It should be noted that the
 components of the CCP can be used to guide a variety of policies in addition to
-those in the hybrid cache controller such as instruction steering, scheduling,
+those of the hybrid cache controller, such as instruction steering, scheduling,
 and prefetching~\cite{catch, hotandcold}.
 
-The CDP and the CWP are designed as done in APM (see Section~\ref{sec:apm}),
+The CDP and the CWP are designed as in APM (see Section~\ref{sec:apm}),
 but with smaller dimensions. 
 Figure~\ref{fig:CDP} provides an overview of the design and operational flow of the CDP and CWP.
  
@@ -216,7 +214,7 @@ A pattern simulator unit (32-set, 6-way read, 2-way write) is
 employed to dynamically study the access patterns that the different lines in
 the cache are going through. Accordingly, dedicated predictor tables (1024
 entries; 2-bit saturating counters) for deadness and write-intensity are
-trained. The area of the CDP and the CWP together is $~1.4 KB$.
+trained. The area of CDP and CWP together is $~1.4 KB$.
 
 \begin{comment}
 CCP:

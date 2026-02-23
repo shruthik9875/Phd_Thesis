@@ -19,7 +19,7 @@
 \end{center}
 \end{figure}
 
-As mentioned earlier, we propose to harness the phenomenon of inconsequentiality
+As mentioned earlier, we propose harnessing the phenomenon of inconsequentiality
 by augmenting the backend of a state-of-the-art processor core with an
 additional execution cluster called the I-Pipe.
 
@@ -28,7 +28,7 @@ architecture. It shows the flow of dynamic instructions corresponding to a hot
 region (see Figure~\ref{fig:cbca_blender_code_snippet}(a)) in {\tt blender} (of the
 SPEC CPU2017 suite) through the primary cluster and the I-Pipe. Here, we assume
 that the assembly instruction tagged A6 is an easy to predict branch. The
-result of the instruction tagged A5 is used only by the instruction A6.
+result of the instruction tagged A5 is used only by instruction A6.
 Therefore, the dynamic instances of A5 and A6, which are instructions numbered
 $5,6,11$ and $12$ in Figure~\ref{fig:cbca_blender_code_snippet}(b) are
 inconsequential. These instructions are steered into the I-Pipe for execution
@@ -56,9 +56,9 @@ The decomposition of the dynamic micro-op stream into two streams --
 consequential and inconsequential -- that flow through two different pipes
 gives us the efficiency benefits associated with a Multi-Cluster design (see
 Section~\ref{sec:cbca_related_backend}). It is possible to have smaller reservation
-stations in the two pipes, as well as have lower issue widths. Additionally,
+stations in the two pipes as well as to have lower issue widths. Additionally,
 the I-Pipe's reservation station and issue width can be smaller than that in
-the primary pipe as it executes fewer instructions, and these instructions are
+the primary pipe, as it executes fewer instructions, and these instructions are
 delay-tolerant. Smaller reservation stations and smaller issue widths
 allow us to have simpler select, private wakeup, and private result bypass
 logics in each of the two pipes.
@@ -71,8 +71,8 @@ traffic is intra-cluster, as per Observation~5 in
 Section~\ref{sec:cbca_traffic_characterization}.  In the example in
 Figure~\ref{fig:cbca_blender_code_snippet}(c), it can be seen that the majority of
 the dependence arrows start from and end at the same cluster (arrows colored
-black).  The amount of traffic from the primary pipe to the I-Pipe is small, as
-per Observation~6. In Figure~\ref{fig:cbca_blender_code_snippet}, the blue arrows
+black).  The amount of traffic from the primary pipe to the I-Pipe is small, according
+to Observation~6. In Figure~\ref{fig:cbca_blender_code_snippet}, the blue arrows
 from instances of A2 (numbered $2$ and $8$) to A5 (numbered $5$ and $11$) are
 examples of this traffic. Since this traffic is small, and since
 inconsequential instructions are delay tolerant (Observation~8), a low
@@ -82,15 +82,15 @@ number of read ports in the primary pipe register file need not be very high to
 support inter-cluster traffic. We are also able to remove the need for
 mirroring the primary cluster's register file in the I-Pipe, reducing the
 number of write ports required in the I-Pipe register file.  The amount of
-traffic from the I-Pipe to the primary pipe is extremely small, as per
+traffic from the I-Pipe to the primary pipe is extremely small, according to
 Observation~7. In the small snapshot studied in
-Figure~\ref{fig:cbca_blender_code_snippet}, we see no example of this kind of
+Figure~\ref{fig:cbca_blender_code_snippet}, we do not see no example of this kind of
 traffic. Since this traffic is extremely small, and is typically present in the
 aftermath of a control instruction misprediction, a low complexity, low
 performance I-Pipe to primary pipe result forwarding logic is sufficient to
 forward results without reducing the overall performance. The number of read
 ports in the I-Pipe register file need not be very high to support
-inter-cluster traffic. We again are able to remove the need for mirroring the
+inter-cluster traffic. We are again able to remove the need for mirroring the
 I-Pipe's register file in the primary pipe, reducing the number of write ports
 in the primary pipe register file.
 
@@ -101,8 +101,8 @@ performance inter-cluster result forwarding logics is capable of achieving
 significant area and power savings, while maintaining performance. The
 architecture is described in detail in Section~\ref{sec:cbca_arch}.
 
-It bears noting that in the proposed architecture, the inconsequentiality classification is performed entirely in hardware. 
-There is no offline profiling, annotations or compiler‑inserted markers.  
+It should be noted that, in the proposed architecture, the inconsequentiality classification is performed entirely on hardware. 
+There are no offline profiling, annotations, or compiler‑inserted markers.  
 The designed Inconsequentiality Tagging Engine (ITE) (see Section \ref{sec:cbca_additional_structures}) monitors the live micro‑op stream, consults branch prediction outcomes, 
 performs an incremental and fully online dependency analysis using Register Alias Table (RAT) metadata available during rename and commit events (see Section \ref{sec:cbca_detection}).
 Tagging root inconsequential control micro-ops (during commit time) and propagating tags to their ancestors (during rename time) are implemented in hardware and are pipelineable with no timing impact. 
@@ -120,8 +120,8 @@ will prevent the envisioned architecture from reaching its maximum possible
 efficiency because these instructions that could have run on the I-Pipe are
 executed on the primary pipe, consuming resources that were ideally meant for
 consequential instructions. As noted in Observation~3 in
-Section~\ref{sec:cbca_characterization}, class IC contains just $2.5\%$ of the total
-dynamic instructions, and so the reduction in performance due to it is expected
+Section~\ref{sec:cbca_characterization}, the class IC contains only $2.5\%$ of the total
+dynamic instructions, so the reduction in performance due to it is expected
 to be limited.
 
 Instructions that have been incorrectly classified as inconsequential (class
@@ -134,7 +134,7 @@ control instruction misprediction, and the subsequent recovery.
 % the two pipes also positively affects the inconsequential instructions since
 % they face no competition from the consequential ones. Also,
 As noted in Observation~4 in Section~\ref{sec:cbca_characterization}, class II
-contains a mere $0.9\%$ of the total dynamic instructions, and therefore, its
+contains only $0.9\%$ of the total dynamic instructions, and therefore its
 impact is limited.
 
 Inter-cluster traffic is expensive, and inconsequentiality misclassifications

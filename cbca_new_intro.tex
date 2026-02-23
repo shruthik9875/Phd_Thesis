@@ -4,10 +4,10 @@
 Modern general purpose processor cores can be thought of as having two
 components, a front-end and a back-end. The back-end is responsible for
 executing instructions and the front-end is responsible for providing a steady
-stream of instructions to the back-end. There are two broad strategies to
-organize functional units present in the back-end -- a unified
+stream of instructions to the back-end. There are two broad strategies for
+organizing functional units present in the back-end -- a unified
 architecture~\cite{skylake} or a clustered architecture~\cite{power10,power8}.
-In the former, there is a single scheduler that issues instructions into the
+In the former, there is a single scheduler that issues instructions to the
 functional units. In the latter, the functional units are grouped into
 clusters, and each cluster has its own scheduler. The instructions are steered
 into the clusters appropriately for execution. Instructions are typically not
@@ -15,10 +15,10 @@ allowed to migrate from one cluster to another after they are steered.
 % The former achieves superior performance but is difficult to implement.
 
 Multi-cluster systems have one scheduler per cluster. Each cluster has a
-smaller reservation station, as well as fewer number of functional units and
+smaller reservation station, as well as fewer functional units and
 execution lanes. This simplifies the scheduler as well as reduces the number of
 read ports of the physical register file associated with each cluster.
-Therefore, the overall design of each cluster is simpler as compared to the
+Therefore, the overall design of each cluster is simpler than that of the
 single-cluster system. As a consequence, the critical path through the cluster
 is shorter.  However, multi-cluster systems have a major drawback. The results
 produced by the instructions executing in one cluster may be required by
@@ -28,11 +28,11 @@ bottleneck to performance as well as consume a large amount of area and power.
 Several policies such as load-balancing, register dependence based, and
 criticality based~\cite{fields2002slack} have been proposed in the past to
 reduce the inter-cluster traffic and thus improve the overall efficiency of
-multi-cluster systems. This work too proposes a technique to improve the
+multi-cluster systems. This work also proposes a technique to improve the
 overall efficiency of multi-cluster systems.
 
 The state-of-the-art front-end uses micro-architectural elements such as a
-branch predictor, a micro-op cache and loop buffers. The superior prediction
+branch predictor, a micro-op cache, and loop buffers. The superior prediction
 accuracy achieved by modern branch predictors~\cite{tage_sc_l} enable decoded
 instructions to be served, either from the micro-op cache or the loop buffer,
 thereby allowing the power-hungry fetch and decode units to be turned completely
@@ -43,7 +43,7 @@ accuracy achieved in the front-end to steer instructions into clusters. This is
 akin to the prediction accuracy being exploited to turn off power-hungry
 structures. Specifically, the control-flow instructions whose outcomes are
 expected to be predicted correctly (both direction and target), as well as all
-the instructions whose results are solely used to compute these outcomes are
+the instructions whose results are solely used to compute these outcomes, are
 steered to a secondary, power-efficient cluster. Such instructions are called
 {\em inconsequential instructions}. These instructions are ``inconsequential''
 because their results do not have a bearing on the overall results produced by
@@ -75,12 +75,12 @@ secondary pipe, called {\em I-Pipe}, that is dedicated to the execution of
 verifying predictions made earlier and signals that the results of speculative
 executions so far can be committed. Given that the accuracy of predictions is
 mostly accurate and that speculative executions do not have to wait for results
-produced by inconsequential instructions, the latter's execution on the
+produced by inconsequential instructions, the latter's executions on the
 secondary pipe are mostly delay tolerant (not on the critical path of the
 application). This offers several benefits. The design of the secondary cluster
 (or I-Pipe) can be simpler -- it consumes lesser power and occupies lesser
 area. The forwarding of results from the primary cluster to the I-Pipe does not
-affect the performance significantly. Thus, the forwarding logic can be
+significantly affect the performance. Thus, the forwarding logic can be
 simpler. The results produced in the I-Pipe are almost entirely consumed only
 by instructions executing in the I-Pipe (with exceptions for a brief duration
 after a branch misprediction). Therefore, there is very little traffic from the
@@ -115,12 +115,12 @@ should be monitored to efficiently detect inconsequential instructions, and an
 inconsequentiality classifier must be trained accordingly. The classifier is
 then consulted in the front-end to tag instructions as consequential or
 inconsequential so that they are steered into the appropriate clusters. The
-architecture should also be capable of actively responding to changes in
-program phases and updating the classifier accordingly. Next, a simple and
-just-capable-enough I-Pipe to execute inconsequential instructions needs to
-designed. If the design of the I-Pipe is too simple, then it becomes a
-performance bottleneck. On the other hand, a complex and powerful I-Pipe could
-lead to wasted resources. Finally, a simple and just-capable-enough forwarding
+architecture should also be able to actively respond to changes in
+the program phases and update the classifier accordingly. Next, a simple and
+just-capable enough I-Pipe to execute inconsequential instructions needs to
+be designed. If the design of the I-Pipe is too simple, then it becomes a
+performance bottleneck. However, a complex and powerful I-Pipe could
+lead to wasted resources. Finally, a simple and just-capable enough forwarding
 mechanism needs to be designed to handle the delay tolerant inter-cluster
 traffic without adversely impacting performance.
 

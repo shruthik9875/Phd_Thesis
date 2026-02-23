@@ -23,20 +23,20 @@ threshold, which gave the best results with the Fields Model.
 	\caption{Comparison of a synthesized model with the Fields model in the Cache Hit Conversion experiment \label{fig:study_plot_proposed}}
 \end{figure}
 
-We have earlier noted that the Fields Model displays an $EM$ of $0.47$. In the
-$30$ models synthesized using our facet-based approach, the $EM$ varies from
-$0.3$ to $0.52$, with many models outperforming the Fields one. The best $EM$
-value was seen in the configuration $<{\tt F2}=1, {\tt F3}=$as measured$,
+We have previously noted that the Fields Model displays an $EM$ of $0.47$. In the
+$30$ models synthesized using our facet-based approach, $EM$ varies from
+$0.3$ to $0.52$, with many models outperforming the Fields one. The best value $EM$
+ was observed in the configuration $<{\tt F2}=1, {\tt F3}=$as measured$,
 {\tt F4}=0, {\tt F5}={\tt RP}, {\tt F6}={\tt no}>$.  Figure~\ref{fig:study_plot_proposed}
-shows the per-benchmark observations made with this best model. It is similar
+shows the observations per-benchmark made with this best model. It is similar
 to the observations made in the Fields Model (see
 Figure~\ref{fig:study_plot_fields}; also indicated in Figure~\ref{fig:study_plot_proposed} using
 `+' markers). The best synthesized model exhibits higher
 efficacy in the {\tt lbm}, {\tt nab}, {\tt namd}, and {\tt povray} benchmarks, while the
-Fields Model is better in the {\tt cactuBSSN} benchmark.  Though the conversion
+Fields Model is better in the {\tt cactuBSSN} benchmark. Although the conversion
 ratios are similar in all these benchmarks, in each case, the better performing
 model has chosen the right subset of L1 hits to convert, leading to lower
-performance loss, and consequently, higher efficacy.
+performance loss and consequently, higher efficacy.
 
 \begin{figure}[h!]
 	\centering
@@ -51,7 +51,7 @@ represents a subset of the space of criticality models. The node's label, in
 addition to the labels of all its ancestors, indicate what the common features
 of that sub-tree are. Each non-leaf node also indicates the maximum value of EM
 found in its sub-tree, the average EM in the sub-tree, and standard deviation
-of the EM values. Portions of the tree have been pruned to ease reading.
+of the EM values. The parts of the tree have been pruned to facilitate reading.
 
 It can be seen that facet {\tt F5: Control Instructions} is the most important
 one when it comes to determining the efficacy of the model as it appears near
@@ -60,10 +60,10 @@ facets. With this facet, choosing to realistically model the branch predictor
 ({\tt RP}) yields the highest $EM$. The second most important facet is {\tt F3:
 Load Exec Latency}. With this facet again, choosing to realistically model the
 load latency yields the highest $EM$. Choosing the much simpler option of ${\tt
-F3}=1$ (with ${\tt F5} = RP$) also yields a sizeable efficacy of $0.44$, which
+F3}=1$ (with ${\tt F5} = RP$) also yields a sizable efficacy of $0.44$, which
 is not too far off from that displayed by the Fields Model ($0.47$). The other
 three facets are relatively less important and appear near the leaves of the
-tree. The different available options under these three facets do not change
+tree. The different options available in these three facets do not change
 the achieved efficacy much. Interestingly, choosing the more complex option of
 $<${\tt F6} = yes$>$ leads to a drop in efficacy in many cases.
 
@@ -77,11 +77,11 @@ $<${\tt F6} = yes$>$ leads to a drop in efficacy in many cases.
 
 Figure~\ref{fig:study_proposed_SM_RandomTree} shows a Random Tree classification of
 the synthesized models, with respect to the Susceptibility Metric.  The
-best $SM$ value of $268.47$ was seen when $<{\tt F2}=1, {\tt F3}=1, {\tt
+best value $SM$ of $268.47$ was seen when $<{\tt F2}=1, {\tt F3}=1, {\tt
 F4}=0, {\tt F5} = {\tt PP}, {\tt F6} = {\tt no}>$. This is expected as it captures the
 least amount of dynamic aspects. As we enrich the model to capture more dynamic
-behavior, the susceptibility goes as high as $36017.99$. The model with the best
-$EM$ is found to have an $SM$ of $19469.12$ (marked in blue in
+behavior, the susceptibility increases to $36017.99$. The model with the best
+$EM$ has an $SM$ of $19469.12$ (marked blue in
 Figure~\ref{fig:study_proposed_SM_RandomTree}).  The Fields Model is found to have an
 $SM$ of $13769.59$.
 
@@ -91,12 +91,12 @@ instructions are captured, the greater the susceptibility of the model.
 Similarly, with {\tt F2}, {\tt F4}, and {\tt F6}, capturing the facet more
 accurately usually leads to increased susceptibility, with {\tt F6} being
 relatively less important among all facets. When it comes to modeling the
-branch predictor ({\tt F5}), {\tt NP} leads to large susceptibility. This is
+branch predictor ({\tt F5}), {\tt NP} leads to a large susceptibility. This is
 because with this option, there are edges from all control instructions to
 every instruction in the subsequent basic block. The large number of edges
 exacerbates the variance in the modeled weight of any node throughout the
-graph. Since {\tt RP} has fewer such edges, and {\tt PP} has the least such
-edges, the corresponding models' susceptibility reduces accordingly.
+graph. Since {\tt RP} has fewer such edges and {\tt PP} has the least such
+edges, the susceptibility of the corresponding models is accordingly reduced.
 
 
 \begin{figure}[h]
@@ -105,13 +105,13 @@ edges, the corresponding models' susceptibility reduces accordingly.
 	\caption{Relationship between the Efficacy Metric and the Susceptibility Metric \label{fig:study_plot_proposed_EM_vs_SM}}
 \end{figure}
 
-Figure~\ref{fig:study_plot_proposed_EM_vs_SM} shows the $EM$ and $SM$ values of the
-different synthesized models. High $EM$ values are mostly seen when the $SM$ is
-moderate, motivating designers to seek moderate to low susceptibility models.
+Figure~\ref{fig:study_plot_proposed_EM_vs_SM} shows the values $EM$ and $SM$ of the
+different synthesized models. High $EM$ values are usually seen when $SM$ is
+moderate, motivating designers to seek models with moderate to low susceptibility.
 
 It bears reiterating that these observations are for the Cache Hit Conversion
-experiment.  The relative importance of facets may change when a different
+experiment.  The relative importance of the facets may change when a different
 architectural policy is considered. However, the methodology for exploring the
 space of slack-based models, for synthesizing models, and for analyzing their
-relative merits and demerits, remains the same.
+relative merits and demerits remains the same.
 

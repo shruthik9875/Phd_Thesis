@@ -12,25 +12,25 @@ choose to include a given aspect, or skip it. The different candidate models
 thus generated will vary in their efficacy, as well as in their cost in terms
 of area, energy consumption, and latency of criticality computation.
 Additionally, the efficacy of a single model in this space will be different
-for different architectural policies, and may be higher than other models for
+for different architectural policies and may be higher than other models for
 some policies but lower for other policies.
 
 An important aspect to consider is the ``Critical Path Migration Problem''
-(CPMP).  A detailed model such as the Fields one accurately captures both
+(CPMP).  A detailed model such as the Fields model accurately captures both
 static and dynamic aspects of the execution of a workload on the processor.
 Its estimate of the criticality of an instruction depends on the latter's
 dynamic execution. This execution is governed by various architectural
 policies, which in turn are guided by criticality estimates. This closed
 feedback loop can lead to an unstable system that oscillates between states.
 To elaborate using an example, let us consider the Cache Hit Conversion experiment.
-Suppose we predict that a load $i$, with program counter $PC_i$, is not
-critical, and so we convert its L1 hit to an L2 access.  Now, since the Fields
+Suppose that we predict that a load $i$, with program counter $PC_i$, is not
+critical, and so we convert its L1 hit to L2 access.  Now, since the Fields
 Model is highly sensitive to such a change (the outgoing EE and EC edges
 corresponding to this node now have larger weights), it is possible that this
 instance of load $i$ is found to be critical. The predictor is trained
 accordingly. A subsequent instance of $PC_i$ may now be treated as critical.
 However, when analyzing this instance in the Post-Commit Buffer, it may happen
-to have a large amount of slack as it was treated as critical and therefore
+to have a large amount of slack, as it was treated as critical and therefore
 executed quickly. Thus, the predictions oscillate frequently, and this could
 lead to unstable behavior and lower performance.  This problem has also been
 discussed by other researchers~\cite{catch,tune_2001}.
@@ -43,7 +43,7 @@ that captures the dynamic aspects to a low degree is expected to suffer less
 from CPMP as the feedback from the architectural policies is now reduced.
 However, a model that captures dynamic aspects to a low degree does not reflect
 reality well, and so is expected to have low efficacy. We study this interesting
-interplay of factors by devising a range of criticality models, that vary in
+interplay of factors by devising a range of criticality models that vary in
 the degree to which they capture dynamic aspects.
 
 We propose the ``{\em Susceptibility Metric}'' (SM) to capture how susceptible
@@ -63,7 +63,7 @@ where $\mathbb{PC}$ is the set of program counters of all the instructions that
 were executed, and $GS_{PC}$ refers to the list of global slack
 values of all the dynamic instructions whose program counter $=PC$.
 
-It bears noting that CPMP is not a purely hardware artefact. The application
+Note that CPMP is not a purely hardware artifact. The application
 itself can be such that the same static instruction, when executed in different
 contexts (maybe reached via different control paths), exhibits varying
 criticality.
@@ -79,12 +79,12 @@ We consider a total of six facets.
 register and memory dependences. That is, each dynamic instruction is
 represented by one node, and an edge from node $i$ to node $j$ indicates that
 $i$ produces a value that $j$ consumes. This facet is reasonably economical
-to implement, and does not largely increase the susceptibility to CPMP.
+to implement and does not largely increase the susceptibility to CPMP.
 
 {\em Facet 2}: for instructions other than loads, we consider two node weight
 options: (i) $1$ or (ii) the actual functional unit (FU) latency. Both options
 are economical, with the second being slightly more expensive. Similarly, the
-second option may lead to a small increase in the susceptiblity to CPMP.
+second option can lead to a small increase in susceptibility to CPMP.
 %We denote the first option as {\tt FU1} and the second as {\tt FUa} (`a' -- actual).
 
 {\em Facet 3}: for load instructions, we consider three node weight options:
@@ -92,15 +92,15 @@ second option may lead to a small increase in the susceptiblity to CPMP.
 (ii) $6$ (L1 access time), %(denoted as {\tt Ld6}),
 (iii) load execution time as measured during runtime. %(denoted as {\tt Ldm} (`m' -- measured)).
 The first two options are economical, while the third is more expensive.
-Likewise, the first two options do not largely increase the susceptiblity to
+Likewise, the first two options do not largely increase the susceptibility to
 CPMP, while the third may do so.
 
-{\em Facet 4}: the time that an instruction waits for an FU to become available
+{\em Facet 4}: the time it takes for an instruction to become available
 may also be factored into the node weight. We consider two options: (i) $0$
 (wait time not considered), %({\tt W0}),
-or (ii) wait time as measured during runtime. %({\tt Wm}).
-The second option is more expensive, and may also result in large increase in
-CPMP susceptiblity.
+(ii) wait time measured during runtime. %({\tt Wm}).
+The second option is more expensive and may also result in a large increase in
+CPMP susceptibility.
 
 {\em Facet 5}: for control instructions, we consider three options: (i) a
 perfect branch and target predictor ({\tt PP}), which entails no changes to the
@@ -110,19 +110,19 @@ control instruction $i$ and every instruction in the subsequent basic block,
 (iii) realistic branch predictor ({\tt RP}), which is modeled by adding an edge
 between every mispredicted control instruction $i$, and every instruction in
 the Post-Commit Buffer that follows it. The model's expense increases with the
-number of edges in the graph. The no predictor (NP) option is found to contribute
-towards increased susceptibility in many cases.
+number of edges in the graph. The option without predictor (NP) is found to contribute
+to increased susceptibility in many cases.
 
-{\em Facet 6}: with regards to store instructions, we consider whether or not
+{\em Facet 6}: with regard to store instructions, we consider whether or not
 to model two aspects. First, Total Store Order (TSO), which translates to an
 edge from store $i$ to store $j$, if $j$ is the first store after $i$ in
-program order. Second, Load-Store Ordering, which translates to an edge from
-load $i$ to store $j$ if $j$ is the first store after $i$ in program order that
+program order. Second, order of the Load-Store, which translates to an edge from
+load $i$ to store $j$ if $j$ is the first store after $i$ in the program order that
 accesses the same data address. We consider two options: (i) not modeling both
 these aspects, %({\tt StN}),
-and (ii) modeling both of them. %({\tt StY}).
-The second option is more expensive. Both options do not largely increase the
-susceptiblity to CPMP.
+(ii) modeling both of them. %({\tt StY}).
+The second option is more expensive. Both options do not significantly increase 
+susceptibility to CPMP.
 
 \begin{figure}
 	\centering

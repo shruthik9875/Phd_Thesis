@@ -1,15 +1,15 @@
 \section{Conclusion}
-We have proposed CASH -- a design of a hybrid SRAM-STTRAM L1 cache that
+We have proposed CASH, a design of a hybrid SRAM-STTRAM L1 cache that
 accommodates the higher read latencies of the STTRAM-based partition by
 incorporating criticality-aware policies. Such a criticality-oriented approach
 enables critical load instructions to find their data closer to the pipeline,
 thereby improving performance. CASH also accommodates the higher write energy of
 the STTRAM-based partition by suitably adapting the state-of-the-art heuristics
 of write intensity and deadness to ensure that the number of write operations to
-the STTRAM partition are few in number, and to lines that have high reuse. This
+the STTRAM partition is few in number and to lines that have high reuse. This
 helps achieve the desired abstraction of a low-latency, high-capacity L1D cache,
 which exhibits an average performance improvement of $6.1\%$, and an average
-energy overhead of $1.7\%$, as compared to a baseline SRAM-only cache of the
+energy overhead of $1.7\%$, when compared to a baseline SRAM-only cache of the
 same area.
 
 

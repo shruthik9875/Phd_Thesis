@@ -42,33 +42,33 @@ instance of the conditional branch $i5$ is tagged as an inconsequential
 instruction (specifically, a root inconsequential instruction) if its outcome
 is predicted correctly.  The corresponding dynamic instance of $i4$ is tagged
 as inconsequential since its OLC consists of only a single instruction $i5$,
-that has already been established as an inconsequential root. Similarly, $i3$
+which has already been established as an inconsequential root. Similarly, $i3$
 is also tagged as inconsequential since its OLC consists of only
 inconsequential instructions $i4$ and $i5$.  We additionally say that $i3$ and
 $i4$ were {\em seeded} from the root inconsequential instruction $i5$.  If a
-dynamic instance of the branch $i5$ is not taken and predicted correctly then
-the corresponding dynamic instance of $i2$ is also an inconsequential one.
+dynamic instance of the branch $i5$ is not taken and predicted correctly, then
+the corresponding dynamic instance of $i2$ is also inconsequential.
 However, if the branch is taken, the dynamic instance of $i2$ is not
 inconsequential (equivalently, $i2$ is consequential) since its OLC contains
 $i10$ which is consequential. Thus, the outcome of a control instruction (and
 not just its predictability) also determines whether or not an ancestor of the
-constrol instruction is inconsequential or not. Regardless of the outcome of
+control instruction is inconsequential or not. Regardless of the outcome of
 the branch $i5$, instruction $i1$ is consequential.
 
 While considering the ancestors of a root inconsequential instruction, we do
 not restrict ourselves to only the basic block that contains the root. We
 consider older ancestors as well, while meeting the requirement of them not
-having any consequential descendants. We choose to do this because often, a
-sequence of control instructions are highly predictable and while considering
+having any consequential descendants. We choose to do this because often a
+sequence of control instructions is highly predictable, and while considering
 the corresponding sequence of basic blocks, a larger set of inconsequential
 instructions may be identified. In this work, we consider only register based
 dependences when identifying inconsequential instructions. This amounts to
 store instructions never being tagged as inconsequential.
 
-Ideally, an inconsequential instruction need not be executed. If the outcome of
-a control instruction $i$ is known, then $i$ along with all the instructions
-seeded as inconsequential from $i$ can simply be skipped altogether without
-having any effect on the functional correctness.  Such skipping of instructions
+Ideally, no inconsequential instructions need to be executed. If the result of
+a control instruction $i$ is known, then $i$ together with all instructions 
+seeded as inconsequential from $i$ can be simply skipped altogether without
+having any effect on functional correctness.  Such skipping of instructions
 can free up resources for the execution of truly consequential instructions,
 enabling us to execute more efficiently.
 
@@ -98,26 +98,26 @@ associated subsets}
 %	\end{minipage}
 \end{figure}
 
-Modern workloads have a sizeable number of control instructions, and most have
-these have highly predictable outcomes.
+Modern workloads have a sizable number of control instructions, and most have
+these with highly predictable outcomes.
 Figure~\ref{fig:cbca_control_instruction_distribution} shows the distribution of
 conditional branch instructions and unconditional jump instructions in the SPEC
 CPU2017 benchmark suite (see Section~\ref{sec:cbca_experimental_setup} for the
 experimental setup). The figure also shows the accuracy achieved when the
-TAGE-SC-L branch predictor~\cite{tage_sc_l} is employed. On an average, $6.1\%$
+TAGE-SC-L branch predictor~\cite{tage_sc_l} is used. On average, $6.1\%$
 of the instructions are conditional branch instructions, with a maximum of
 $16.8\%$ in the {\tt xalancbmk} benchmark. We observed that the TAGE-SC-L
-predictor achieves an average branch prediction accuracy of $95.6\%$. On an
+predictor achieves an average branch prediction accuracy of $95.6\%$. On 
 average, $1.8\%$ of the instructions are unconditional jump instructions, with
-a maximum of $5.5\%$ in the {\tt mcf} benchmark.  The average target prediction
+a maximum of $5.5\%$ on the {\tt mcf} benchmark.  The average target prediction
 accuracy achieved is $91\%$.
 
 As seen in Section~\ref{sec:cbca_definitions}, all highly predictable control
-instructions, as well as the instructions solely contributing to their outcome,
+instructions, as well as the instructions that contribute only to their outcome,
 are inconsequential instructions. Since the number of control instructions with
 highly predictable outcomes in modern workloads is significantly high, we expect
 them to have a large number of inconsequential instructions as well. We first
-characterize the hypothetical case of a perfect branch predictor, which
+characterize the hypothetical case of a perfect branch predictor that
 accurately predicts the outcome of all control instructions. This allows us to
 treat all control instructions as root inconsequential instructions, and study
 the inconsequential instructions seeded from them
@@ -134,7 +134,7 @@ instructions in the SPEC CPU2017 suite were found to be inconsequential, with a
 maximum of $59.8\%$ in the {\tt xalancbmk} benchmark, which also happens to have
 the largest fraction of control instructions.
 
-We next characterize the inconsequential instructions available with the
+Next, we characterize the inconsequential instructions available with the
 TAGE-SC-L predictor. In this characterization, we tag a control instruction as a
 root inconsequential instruction only if the TAGE-SC-L predictor predicted its
 outcome correctly with high confidence (see Section~\ref{sec:cbca_root_detection} for
@@ -155,30 +155,30 @@ those control instructions whose outcome the predictor could not predict with
 high confidence, as well as those instructions that solely contribute towards
 this outcome. These instructions would have been tagged as inconsequential if a
 perfect predictor was employed (class PI).  However, they were conservatively
-tagged as consequential when a realistic predictor is employed.  We found that
+tagged as consequential when a realistic predictor is used.  We found that
 {\bf {\em [Observation 3:] the number of instructions incorrectly tagged as
 consequential is low}}, around $2.5\%$ on average (the yellow bars in
 Figure~\ref{fig:cbca_inconsequential_instruction_distribution}).
 
 The second misclassification class we consider is denoted by ``II''. It
-consists of those instructions which were \underline{I}ncorrectly tagged as
+consists of those instructions that were \underline{I}ncorrectly tagged as
 \underline{I}nconsequential. There are two reasons why an instruction may be
 part of II. Firstly, if a control instruction $i$ is predicted with high
 confidence and if the prediction is incorrect, then $i$ is part of II.
-Additionally, all instructions whose results solely contribute to $i$ are also
-in II. It is interesting to note that instructions that are in II due to this
-first reason are in PI. They are in II because the concerned control
-instructions were mispredicted. The second reason is also an artefact of a
-misprediction. Suppose an instruction is tagged as inconsequential because its
+Additionally, all instructions whose results contribute solely to $i$ are also
+included in II. It is interesting to note that instructions that are in II due to this
+first reason are in PI. They are in II because the control instructions concerned
+ were mispredicted. The second reason is also an artifact of a
+misprediction. Suppose that an instruction is tagged as inconsequential because its
 predicted OLC consisted of only inconsequential instructions. However, because
 of a later control instruction being mispredicted, its actual OLC could be
 different from the predicted OLC and could contain consequential instructions.
 For example, in the code snippet discussed in Figure~\ref{fig:cbca_code_snippet}, if
-$i5$ was predicted to be not taken with a high confidence, then $i2$ would be
-tagged as inconsequential. However, if a dynamic instance of $i5$ was taken,
-then the corresponding instance of $i10$ consumes the value of $i2$, and so
-$i2$'s tagging as inconsequential would have been incorrect. We found the
-occurrences of this second reason to be relatively infrequent. {\bf {\em
+$i5$ was predicted to be not taken with high confidence, then $i2$ would be
+labeled as inconsequential. However, if a dynamic instance of $i5$ was taken,
+then the corresponding instance of $i10$ consumes the value of $i2$, so the
+tagging of $i2$ as inconsequential would have been incorrect. We found that the
+occurrences of this second reason are relatively infrequent. {\bf{\em
 [Observation 4: ] The number of instructions incorrectly tagged as
 inconsequential is very low}}, around $0.9\%$ on average (green bars in
 Figure~\ref{fig:cbca_inconsequential_instruction_distribution}). The effects of
@@ -206,8 +206,8 @@ in Figure~\ref{fig:cbca_xalancbmk_code_snippet}(b). Since this function is usual
 called for large strings, the conditional branch {\tt C5} ({\tt A3}) is
 dynamically executed a large number of times, and is usually taken and can be
 predicted with a high accuracy. This makes most of the dynamic instances of
-{\tt A3} inconsequential. This leads to most of the instances of {\tt A2} being
-inconsequential as well. However, instances of {\tt A1} are consequential as
+{\tt A3} inconsequential. This also leads to most of the instances of {\tt A2} being
+inconsequential. However, instances of {\tt A1} are consequential since
 the value of {\tt \%rcx} is used by instructions following {\tt A3}.
 
 \begin{figure}
@@ -229,7 +229,7 @@ most often the cost of {\tt b1} was less than {\tt b2}, causing branch {\tt A6}
 to be not taken and branch {\tt A7} to be taken. Since the dynamic instances of
 these two branches are highly predictable, a large number of them are
 inconsequential.  The corresponding dynamic instances of {\tt A1}, {\tt A3},
-{\tt A4}, and {\tt A5}, which solely contributed towards determining the
+{\tt A4}, and {\tt A5}, which solely contributed to determining the
 outcomes of the branches, are inconsequential as well.
 %Since {\tt A2} is not in the ILC of any of the branches, it is consequential.
 
@@ -238,7 +238,7 @@ have very few control instructions in the regions studied
 (Simpoint~\cite{sherwood2002automatically} was used to determine the most
 popular phase in the application for analysis), as seen in
 Figure~\ref{fig:cbca_control_instruction_distribution}. As a result, the number of
-inconsequential instructions were also very low, as seen in
+inconsequential instructions was also very low, as seen in
 Figure~\ref{fig:cbca_inconsequential_instruction_distribution}.
 
 \subsubsection{Data dependence analysis}
@@ -377,7 +377,7 @@ all data dependences (see Table~\ref{tab:cbca_datadependence_perfect}). {\bf {\e
 is a consequential instruction, while the consumer is an inconsequential one}}.
 This subset constituted $7.4\%$ of all data dependences. And lastly, there are
 no dependences where the producer is inconsequential and the consumer is
-consequential. This is expected as per the definition of inconsequentiality.
+consequential. This is expected according to the definition of inconsequentiality.
 
 With the TAGE-SC-L predictor (see Table~\ref{tab:cbca_datadependence_tagescl}),
 where inconsequentiality misclassifications are possible, we see that the
@@ -388,8 +388,8 @@ such that the producer is of one type, and the consumer is of the other. {\bf
 {\em [Observation 7:] the number of dependences where the producer is
 inconsequential and the consumer is consequential is very small}} ($0.5\%$).
 The nuances regarding dependences involving inconsequentiality
-misclassifications is discussed ahead in
-Section~\ref{sec:cbca_misprediction_effects}.
+misclassifications are discussed in the
+following Section~\ref{sec:cbca_misprediction_effects}.
 
 \subsubsection{Delay tolerance}
 \label{sec:cbca_slack_characterization}

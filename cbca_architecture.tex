@@ -15,7 +15,7 @@ Tigerlake microarchitecture). However, our proposed technique is generic and
 may be applied to multi-cluster architectures like those seen in AMD, ARM, and
 IBM processors as well.
 
-The dynamic stream of micro-ops flowing through the pipeline is analysed by the
+The dynamic stream of micro-ops flowing through the pipeline is analyzed by the
 {\em Inconsequentiality Tagging Engine} (ITE) and inconsequential micro-ops are
 determined. Once we are confident that future instances of the same static
 micro-op will also be inconsequential, this is recorded in the ITE.
@@ -29,13 +29,13 @@ pipe to focus on only the consequential micro-ops increases the overall
 efficiency.
 
 Every dynamic micro-op, regardless of whether or not it is classified as
-inconsequential, is allocated an ROB entry. Every dynamic micro-op updates the
-machine state and is committed in program order.  Thus, steering an micro-op to
+inconsequential, is assigned an ROB entry. Every dynamic micro-op updates the
+machine state and is committed in program order.  Thus, steering a micro-op to
 either the primary pipe or the secondary pipe does not have any effect on
 functional correctness. Considering the example in
 Figure~\ref{fig:cbca_blender_code_snippet}, neither steering instruction number 8 to
 the I-Pipe nor steering instruction number 12 to the primary pipe has any
-bearing on the updates made to the machine state, and so does not compromise
+bearing on the updates made to the machine state and so does not compromise
 functional correctness in any way. However, steering a micro-op to the wrong
 pipe can lead to a loss in performance, as discussed in
 Section~\ref{sec:cbca_misprediction_effects}.
@@ -46,15 +46,15 @@ Section~\ref{sec:cbca_misprediction_effects}.
 
 \subsection{Overview of the additional structures}
 \label{sec:cbca_additional_structures}
-In Figure~\ref{fig:cbca_arch}, all the colored structures (blue) indicate
+In Figure~\ref{fig:cbca_arch}, all colored structures (blue) indicate
 augmentations to a base state-of-the-art high performance out-of-order
-processor core. We assume a base Intel Tigerlake microarchitecture, which has a
+processor core. We assume a base Intel Tigerlake microarchitecture which has a
 single scheduler design and a single reservation station denoted by P-RS.
 
 As mentioned earlier, in addition to the primary pipe, we have an additional
-pipe called the I-Pipe. It consists of a simple in-order queue I-Q, and a
-reservation station I-RS. The combined size of the I-Q and the I-RS is much
-smaller than the P-RS. The issue width of the I-Pipe is smaller than that of
+pipe called the I-Pipe. It consists of a simple in-order queue I-Q and a
+reservation station I-RS. The combined size of I-Q and I-RS is much
+smaller than that of P-RS. The issue width of the I-Pipe is smaller than that of
 the primary pipe. Each pipe has its own register file that it writes to, P-PRF
 in the primary pipe and I-PRF in the I-Pipe. The size of the I-PRF is the sum
 of the number of architectural registers in the ISA and the combined size of
@@ -72,12 +72,10 @@ inter-cluster IPipe-to-Primary Bypass (Primary-to-IPipe Bypass)
 in a state-of-the-art multi-cluster design is usually equal to the cumulative
 issue width when register write specialization is
 employed~\cite{revisitingsuperscalarthesis}).
-	The number of
-read and write ports in the I-Q is determined solely by the issue width of the
-I-Pipe. Each pipe has its own set of functional units.  The I-Pipe does not
+The number of read and write ports in the I-Q is determined solely by the issue width of the I-Pipe. Each pipe has its own set of functional units.  The I-Pipe does not
 have a store unit because as noted in Section~\ref{sec:cbca_definitions}, store
 instructions are never marked as inconsequential.  The total number and
-distribution of functional units across both the clusters are almost the same
+distribution of functional units across both clusters are almost the same
 as in the base processor architecture.  The exact distribution is given in
 Section~\ref{sec:cbca_experimental_setup}.
 
@@ -111,7 +109,7 @@ analogous structure.
 \end{figure}
 \end{comment}
 
-The {\em Inconsequential Tagging Engine} (ITE) contains of a table named
+The {\em Inconsequential Tagging Engine} (ITE) contains a table named
 ``Inconsequentiality Table'' (IT) (see Figure~\ref{fig:ITE_structure}). 
 It has 2304 entries, with each entry
 corresponding to a micro-op in the Micro-op cache (maximum of $2304$ micro-ops
@@ -122,20 +120,18 @@ $isInconsequential$ that indicates if the corresponding static micro-op in the
 Micro-op cache has been determined to be inconsequential, $rootID$ ($13$ bits)
 that indicates the root inconsequential micro-op from which this micro-op was
 seeded as inconsequential, and a $counter$ ($2$ bits) that indicates the
-inconsequentiality confidence of the micro-op. The counter is relevant for only
+inconsequentiality confidence of the micro-op. The counter is relevant only for 
 control flow micro-ops. The total size of the ITE is $4.5$ KB. Note that a
 smaller ITE is possible given that in the Tigerlake processor, a maximum of
 $768$ control instructions may be present in the Micro-op cache. However, we do
-not present this more aggressive design aiming to keep the discussion of the
+not present this more aggressive design in order to keep the discussion of the
 idea simple.
 
 Each entry in the Register Alias Table (RAT) is augmented with a field 
 $latestProducerIdx$ ($9$ bits) that points to the ROB entry that is the latest
 producer of the particular architectural register (if applicable)
 (see Figure~\ref{fig:RAT_structure}).
- Each ROB
-entry is augmented
-%\textcolor{yellow}{(see Figure~\ref{fig:ROB_structure})}
+ Each ROB entry is augmented %\textcolor{yellow}{(see Figure~\ref{fig:ROB_structure})}
 with the following fields: $\mu OpIndex$ ($13$ bits) that
 indicates the position of the corresponding micro-op in the Micro-op Cache,
 $hasConsequentialChild$ that indicates if the micro-op has any consequential
@@ -235,7 +231,7 @@ $\mu OpIndex$ of the root, should this micro-op be tagged as inconsequential.
 
 Algorithms~\ref{alg:tagging_rename} and~\ref{alg:tagging_commit} describe
 the procedures followed during the Rename and Commit stages of the pipeline
-with regards to the inconsequentiality tagging of micro-ops.
+with respect to the inconsequentiality tagging of micro-ops.
 
 \subsubsection{Detection of root inconsequential micro-ops}
 \label{sec:cbca_root_detection}
@@ -244,7 +240,7 @@ When a certain control instruction is found to have been correctly predicted,
 the confidence counter corresponding to the static micro-op is incremented.
 When the counter reaches its maximum value, we deem the confidence high enough
 to employ the micro-op as a root.  The particular micro-op is tagged as
-inconsequential in the IT.
+inconsequential in IT.
 
 \subsubsection{Dependency analysis to identify inconsequential micro-ops}
 We perform a fully online dependency analysis to identify those micro-ops whose
@@ -288,7 +284,7 @@ as potential inconsequential micro-ops, then this consideration is disregarded
 ($hasConsequentialChild \gets 1$ in line $9$ in
 Algorithm~\ref{alg:tagging_rename})) as the parent is now known to have a
 consequential child, and so cannot be inconsequential.  Additionally, if the
-parent was already tagged as inconsequential in the $IT$, this is reset as well
+parent was already tagged as inconsequential in $IT$, this is reset as well
 (lines $10-12$). It is interesting to note when this case -- a micro-op tagged
 as inconsequential is found to have a consequential child -- can occur. The
 example listed in Figure~\ref{fig:cbca_code_snippet} can help us understand this
@@ -309,8 +305,8 @@ The procedure listed in Algorithm~\ref{alg:tagging_rename} has little
 implication on the timing of the pipeline. Lines $1$, $16$, and $19$ can be
 done along with the regular access of the RAT in the Rename stage. The rest of
 the procedure (lines $2-15$, $17-18$) can be done in the next cycle as the
-procedure is perfectly pipelineable, and it deterministically completes in one
-cycle. Additionally the rest of the procedure can be done completely in
+procedure is perfectly pipelineable and deterministically completes in one
+cycle. In addition, the rest of the procedure can be performed completely in
 parallel with the regular functioning of the pipeline, as the two are mutually
 independent.
 
@@ -319,22 +315,21 @@ Algorithm~\ref{alg:tagging_commit} is followed. If $i$ is a conditional
 branch or a jump that has been accurately predicted, and if this branch is one
 that has seen many accurate predictions in the past, then we have detected a
 new root inconsequential micro-op (lines $1-7$). If $i$ is correctly predicted,
-but it hasn't seen enough accurate predictions in the past, then we update the
+but has not seen enough accurate predictions in the past, then we update the
 confidence counter (lines $8-10$). If $i$ is incorrectly predicted, then its
 counter is reset to $0$ (line $12$). Additionally, every micro-op that was
-tagged as inconseqeuntial using $i$ as the root have their $isInconsequential$
-bits in the $IT$ reset to $0$ (lines $13-19$).  This operation's cost is hidden
+tagged as inconsequential using $i$ as root has their $isInconsequential$
+bits in the $IT$ reset to $0$ (lines $13-19$). The cost of this operation is hidden
 because it occurs in the shadow of a branch misprediction where a performance
 penalty is already being paid to flush instructions and refill the pipeline.
 If $i$ is not a control instruction, but is a potential inconsequential
 micro-op ($hasInconseqeuntialChild == 1$), then we need to determine if it is
-indeed an inconsequential micro-op. To do this, we need to confirm that $i$ has
-no consequential children. This is done by confirming that all of $i$'s
-children have been considered ($isLatestProducerOfArchReg == 0$) and that all
-of $i$'s children are inconsequential ($hasConsequentialChildren == 0$).
+indeed an inconsequential micro-op. To do this, we need to confirm that $i$ does
+not have consequential children. This is done by confirming that all the children of $i$  have been considered ($isLatestProducerOfArchReg == 0$) and that all
+the children of $i$ are inconsequential ($hasConsequentialChildren == 0$).
 
 The commit procedure has no implications on the timing of the pipeline and can
-very well be done in the cycle post commit.
+very well be done in the cycle after commit.
 
 \subsection{Execution of micro-ops}
 \label{sec:cbca_execution}
@@ -345,7 +340,7 @@ register. When a micro-op tagged as inconsequential is renamed, a register from
 the I-PRF is allocated as the destination physical register.
 
 The execution of consequential micro-ops is done on the primary pipe, which has
-a design similar to state-of-the-art high performance unicluster out-of-order
+a design similar to state-of-the-art high performance uni-cluster out-of-order
 processors.  There are two changes in the execution of consequential micro-ops
 as compared to the base processor. Firstly, in the rename stage, if it is
 discovered that a classified consequential micro-op requires a result produced
@@ -371,10 +366,10 @@ of its source operands is checked. If any of its operands are produced by a
 consequential micro-op, then the bit corresponding to the required physical
 register in the PIBV bit vector is set. The micro-op is then added to the I-RS.
 The micro-op gets its inconsequential operands from the bypass path local to
-the I-Pipe (which is analogous to the bypass present in the base unicluster
+the I-Pipe (which is analogous to the bypass present in the base uni-cluster
 system as well as in the primary pipe in the proposed system). For
 consequential operands, the I-RS is informed via the PI-Bypass when they are
-ready.  If at the time of rename, the I-Q is found to be almost full ($\sim
+ready. If, at the time of rename, the I-Q is found to be almost full ($\sim
 90\%$ full in our experiments), we consider treating the micro-op as a
 consequential one and steering it to the primary pipe. We mark it as
 consequential only if it does not have any inconsequential parents, so as
@@ -387,18 +382,18 @@ the IPRQ, and the bit in IPBV is reset.
 
 In each cycle, the entry $i$ at the head of the PIRQ (IPRQ) is dequeued.
 The I-RS (P-RS) is then searched for all micro-ops with $i$ as one of its
-source operands and appropriately woken up. Thus, in any given cycle, the
+source operands and is appropriately woken up. Thus, in any given cycle, the
 micro-ops in the I-RS (P-RS) may be woken up by execution completions in the
 I-Pipe (primary pipe) or by the single value dequeued from the PIRQ (IPRQ).
 Thus, the I-RS (P-RS) is a structure that supports $(IPipe\_issue\_width+1)$
-($(Primary\_issue\_width+1)$) wakeups per cycle.
+($(Primary\_issue\_width+1)$) wake-ups per cycle.
 
 In each cycle, ready micro-ops in the I-RS are selected out-of-order for
 execution. Since the I-RS is a small structure and the issue width is low, the
 select logic in the I-Pipe is quite simple.
 
 When a branch or target misprediction is detected, the recovery is performed as
-in the base processor. The Branch Order Buffer is cognizant of mappings to the
+in the base processor. The Branch Order Buffer is aware of mappings to the
 I-PRF as well. Additionally, if the mispredicted micro-op $r$ was tagged as
 inconsequential, then its classification as an inconsequential micro-op must be
 corrected to avoid future performance losses as discussed in
