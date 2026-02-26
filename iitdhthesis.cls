@@ -232,8 +232,10 @@
       \rule{6cm}{1sp}                && \rule{6cm}{1sp} \\
       {\Large Supervisor}                 && {\Large Chairman} \\ 
       {\large \@advisorname}         && {\large \@chairmanname} \\ [\@thesisapprovalmedskip]\\
-      {\Large Date:} \rule{4cm}{1sp} && \\ && \\
-      {\Large Place:} \rule{4cm}{1sp}&&
+      {\Large Date:  25-2-2026}  && \\ && \\
+      {\Large Place:  Dharwad} &&
+      %{\Large Date:  } \rule{4cm}{1sp} && \\ && \\
+      %{\Large Place: } \rule{4cm}{1sp}&&
     \end{tabular}
   \end{center}
   \else % only external advisor
