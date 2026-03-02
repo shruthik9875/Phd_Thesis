@@ -172,7 +172,8 @@
       \includegraphics[width=4.5cm]{./IIT_Dharwad_logo.eps} \\[\@thesistitlemedskip]
       {\large \uppercase{\@department}} \\%[\@thesistitlemedskip]
       {\large INDIAN INSTITUTE OF TECHNOLOGY DHARWAD}\\%[\@thesistitlemedskip]
-      {\large \@date}
+      %{\large \@date}
+      {\large February, 2026}
     \end{center}
   \end{titlepage}
   \setcounter{footnote}{0}
